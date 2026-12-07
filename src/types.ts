@@ -1,0 +1,31 @@
+export interface GeoResult {
+  name: string;
+  latitude: number;
+  longitude: number;
+  country?: string;
+}
+
+export interface GeoResponse {
+  results?: GeoResult[];
+}
+
+export interface ForecastResponse {
+  current: {
+    temperature_2m: number;
+    weather_code: number;
+  };
+}
+
+export type Units = 'metric' | 'imperial';
+export type Status = 'idle' | 'loading' | 'success' | 'error';
+
+export interface SavedLocation {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  units: Units;
+  weather?: { tempC: number; code: number; fetchedAt: number };
+  status: Status;
+  error?: string;
+}
