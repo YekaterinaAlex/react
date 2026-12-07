@@ -25,3 +25,20 @@
 - **Concepts explained:** Async errors bypass Error Boundaries, so the caller must catch them. An aborted `fetch` rejects with an `AbortError`, which has to be told apart from real failures. The signal also covers reading the response body.
 - **TODO:** Handle `AbortError` at the call site (effect); decide on `count=1` vs letting the user pick a city; decide where input is validated; decide whether `signal` should be required.
 - **Skills used:** /review
+
+## 2026-12-07 — Forecast fetch (`getWeather` in `src/api.ts`)
+
+- **Did:** Student added `getWeather(latitude, longitude, signal?)`. It requests `current=temperature_2m,weather_code` with no `temperature_unit`, so it gets Celsius by default, matching the logged units decision. It also takes an optional `signal`, matching the `AbortController` decision. Reviewed; no code changed by AI.
+- **Options considered:** No new decision point. Open questions raised: where the API → `SavedLocation.weather` mapping lives (in `api.ts` vs in the state update logic); whether to extract the repeated fetch/`ok`-check/`json` steps into a helper.
+- **Decision & justification:** Map API responses to the app's shape inside `api.ts`. In the student's words: "весь код, который знает про Open-Meteo, в одном файле. Если API поменяется, правлю только api.ts" (all Open-Meteo-aware code lives in one file; if the API changes, only `api.ts` needs editing). The helper-extraction question is still unanswered (Unresolved, not yet discussed).
+- **Concepts explained:** Returning the raw API shape couples the rest of the app to API field names; mapping at the boundary is one way to contain that.
+- **TODO:** Student implements the mapping. Check whether the API response types in `types.ts` fit the "one file" rule. Decide where `fetchedAt` comes from and how to test it. Decide where `weather_code` gets turned into a label/icon.
+- **Skills used:** /review
+
+## 2026-12-07 — Geocoding result selection (`count=1` in `findCity`)
+
+- **Did:** No code change; `findCity` keeps `count=1`.
+- **Options considered:** take the first geocoding match (`count=1`) vs return several matches and let the user pick. Criteria: what the search feature in `docs/TASK.md` requires; ambiguous city names (Paris FR / Paris TX); impact on the function's return type and UI. Reading: `docs/TASK.md` → Feature 2/3.
+- **Decision & justification:** Keep the first match. In the student's words: "задание не требует выбирать из списка" (the task doesn't require choosing from a list). Checked: Features 2–3 don't require it.
+- **Concepts explained:** —
+- **TODO:** Be ready to defend the always-°C approach against Feature 3's wording "fetch … in the selected units". Make the error messages (`City not found`, `HTTP error: N`) human-readable, as Feature 3 requires. Input validation and whether `signal` is required are still open.
