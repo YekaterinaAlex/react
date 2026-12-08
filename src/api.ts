@@ -7,7 +7,7 @@ export async function findCity(name: string, signal?: AbortSignal): Promise<GeoR
 
   const response = await fetch(url, { signal });
   if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`);
+    throw new Error(`Weather service is unavailable. Please try again later.`);
   }
   const data: GeoResponse = await response.json();
   if (!data.results || data.results.length === 0) {
@@ -24,7 +24,7 @@ export async function getWeather(
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code`;
   const response = await fetch(url, { signal });
   if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`);
+    throw new Error(`Weather service is unavailable. Please try again later.`);
   }
   const data: ForecastResponse = await response.json();
   return {
