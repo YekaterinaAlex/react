@@ -42,3 +42,22 @@
 - **Decision & justification:** Keep the first match. In the student's words: "задание не требует выбирать из списка" (the task doesn't require choosing from a list). Checked: Features 2–3 don't require it.
 - **Concepts explained:** —
 - **TODO:** Be ready to defend the always-°C approach against Feature 3's wording "fetch … in the selected units". Make the error messages (`City not found`, `HTTP error: N`) human-readable, as Feature 3 requires. Input validation and whether `signal` is required are still open.
+
+## 2026-12-07 — Search form (`src/components/SearchBar.tsx`)
+
+- **Did:** Student wrote `SearchBar`: a controlled city input (`useState`, as Feature 2 requires) and a `metric`/`imperial` radio group in a `fieldset`. On submit it calls `onSearch(city, units)`. Reviewed; no code changed by AI. Type-check and lint are clean; Oxfmt reports formatting issues.
+- **Options considered:** No gated decision; the controlled input is fixed by the spec. Open questions raised: where empty/whitespace input is rejected; whether the form knows about loading (to prevent duplicate submits); whether the input clears after a search.
+- **Decision & justification:** Input validation lives in `SearchBar`, and the value is trimmed with `trim()`. In the student's words: "пользователь сразу видит сообщение прямо под полем" (the user immediately sees the message right under the field). The loading/disabled and clear-after-search questions are still open (Unresolved, not yet answered).
+- **Concepts explained:** Labels make inputs reachable by accessible-name queries in tests.
+- **TODO:** Decide on loading/disabled state. Resolve the Oxlint `max-lines-per-function` warning (58 > 50).
+- **Follow-up (same day):** Student implemented it. The input is trimmed, an empty value sets an error and is not submitted, the error is cleared on typing, and it renders as `<p role="alert">`. The trimmed value is passed to `onSearch`. Formatting is clean. Re-reviewed; no code changed by AI.
+
+## 2026-12-07 — Splitting `SearchBar` (`UnitsSelector`)
+
+- **Did:** Nothing implemented yet; student will extract the units radio group into its own component.
+- **Options considered:** Prompted by the Oxlint `max-lines-per-function` warning in `SearchBar` (58 > 50). Criteria: does a piece have its own clear responsibility and props; is it easier to test on its own; does splitting turn into artificial fragmentation just to satisfy the linter. Reading: `docs/TASK.md` (component decomposition), react.dev "Thinking in React".
+- **Decision & justification:** Extract a `UnitsSelector` component. In the student's words: "это кусок с одной понятной задачей — «выбрать единицы»" (it's a piece with one clear job: picking units).
+- **Concepts explained:** —
+- **TODO:** Decide where the units state lives after the split (controlled by `SearchBar` via props vs internal); confirm `pnpm lint` is clean afterwards.
+- **Skills used:** /review
+- **Skills used:** /review
