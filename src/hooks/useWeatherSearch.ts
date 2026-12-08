@@ -13,6 +13,8 @@ export function useWeatherSearch() {
     setQuery({ city: city, units: units });
     setLoading(true);
     setError('');
+    setPlace(null);
+    setWeather(null);
   }
   useEffect(() => {
     if (query === null) return;

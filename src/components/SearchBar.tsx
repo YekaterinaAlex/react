@@ -4,9 +4,10 @@ import type { Units } from '../types';
 
 type SearchBarProps = {
   onSearch: (city: string, units: Units) => void;
+  isLoading: boolean;
 };
 
-export function SearchBar({ onSearch }: SearchBarProps) {
+export function SearchBar({ onSearch, isLoading }: SearchBarProps) {
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<Units>('metric');
   const [error, setError] = useState('');
@@ -39,7 +40,9 @@ export function SearchBar({ onSearch }: SearchBarProps) {
       </label>
       {error && <p role="alert">{error}</p>}
       <UnitsSelector value={units} onChange={setUnits} />
-      <button type="submit">Search</button>
+      <button type="submit" disabled={isLoading}>
+        Search
+      </button>
     </form>
   );
 }

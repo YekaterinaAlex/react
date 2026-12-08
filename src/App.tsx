@@ -13,7 +13,7 @@ export function App() {
       </header>
       <main>
         <section aria-label="Search">
-          <SearchBar onSearch={search} />
+          <SearchBar onSearch={search} isLoading={loading} />
         </section>
         <section aria-label="Results">
           {loading && <p>Loading...</p>}
