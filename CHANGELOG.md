@@ -60,4 +60,14 @@
 - **Concepts explained:** —
 - **TODO:** Decide where the units state lives after the split (controlled by `SearchBar` via props vs internal); confirm `pnpm lint` is clean afterwards.
 - **Skills used:** /review
+- **Follow-up (2026-12-08):** Student implemented `UnitsSelector` as a controlled component (`value` + `onChange` props, typed with `Units`). `SearchBar` keeps the `units` state. `pnpm lint` is now clean. The student hasn't yet stated a reason for keeping the state in `SearchBar`: Declined — justification owed.
+
+## 2026-12-08 — Search fetch hook (`useWeatherSearch`) + results area in `App.tsx`
+
+- **Did:** Student wrote `src/hooks/useWeatherSearch.ts`. `search()` stores a `query` object and sets loading. A `useEffect` keyed on `query` creates an `AbortController`, calls `findCity` → `getWeather` with the signal, ignores `AbortError`, and aborts in cleanup. `App.tsx` renders loading, error and result. `getWeather` now maps to `CachedWeather` inside `api.ts` (per the logged mapping decision); `GeoResult.country` is now optional. Reviewed; no code changed by AI. Type-check, lint and format are clean.
+- **Options considered:** Custom-hook boundary (extract the search-fetch logic into a hook vs keep it inline in `App`). Criteria: reusability, testability (`renderHook`), keeping `App` readable. Reading: `docs/hooks.md` → Custom Hooks. The student wrote the hook before this decision point was discussed.
+- **Decision & justification:** Unresolved (not student's call) — the hook-extraction question was never asked before implementation; asking now.
+- **Concepts explained:** Review findings: (1) stale `place`/`weather` stay on screen next to a new error or while loading; (2) the selected units are ignored at display time (always `°C`), so the logged display-time conversion isn't implemented yet; (3) raw messages like `HTTP error: 500` / `Failed to fetch` reach the user, but Feature 3 asks for human-readable errors; (4) the hook depends on the API type `GeoResult`, which is in tension with the student's "all Open-Meteo code in one file" rule.
+- **TODO:** Fix the stale-result display; implement °C→°F conversion at display; make the error messages human-readable; pass `loading` to `SearchBar` (duplicate submits); remove the unused `query` from the return value or use it; give the justification for hook extraction.
+- **Skills used:** /review
 - **Skills used:** /review

@@ -1,18 +1,10 @@
 import './App.css';
 import { SearchBar } from './components/SearchBar';
-import type { Units } from './types';
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+
 export function App() {
-  function handleSearch(city: string, units: Units) {
-    console.log(city, units);
-  }
+  const { place, weather, loading, error, search } = useWeatherSearch();
 
   return (
     <>
@@ -21,9 +13,17 @@ export function App() {
       </header>
       <main>
         <section aria-label="Search">
-          <SearchBar onSearch={handleSearch} />
+          <SearchBar onSearch={search} />
         </section>
-        <section aria-label="Results">Results</section>
+        <section aria-label="Results">
+          {loading && <p>Loading...</p>}
+          {error && <p role="alert">{error}</p>}
+          {place && weather && (
+            <p>
+              {place.name}: {weather.tempC} °C
+            </p>
+          )}
+        </section>
       </main>
     </>
   );
