@@ -81,3 +81,11 @@
 - **TODO:** Make rounding consistent. Narrow the network-error detection. No tests exist yet: the testing-strategy decision (what to test, how to mock the network) is the next gated decision. The `UnitsSelector` state-placement justification is still owed.
 - **Skills used:** /review
 - **Follow-up (2026-12-08, uncommitted):** Student wrapped only `fetch` in `try/catch` in both API functions. `AbortError` is rethrown unchanged; every other failure becomes "No internet connection…". The broad `TypeError` branch was removed from the hook. Student also added `weatherIcon` (emoji table) and card styles. Re-reviewed; no code changed by AI. Type-check is clean. Oxlint shows 2× `preserve-caught-error` (the new error drops the original as `cause`). Oxfmt fails on 4 files, again because the editor's formatter strips trailing commas. Still open: °C rounding; `weatherIcon` falls back to `'Unknown'`, so an unknown code shows "Unknown Unknown"; two parallel code tables can drift apart; duplicated `try/catch` in both API functions; `GeoResult` outside `api.ts`.
+
+## 2026-12-08 — Saved-locations state tool: decided (`useReducer`)
+
+- **Did:** Nothing implemented yet. This resolves the 2026-12-07 deferral.
+- **Options considered:** `useState` vs `useReducer` for the saved-locations collection + per-item fetch lifecycle. Criteria: consistency of `status`/`weather`/`error` across add/remove/refetch; how `idle → loading → success/error` is expressed; unit-testing the update logic in isolation. Reading: `docs/hooks.md` → Basic Hooks (`useState`), Advanced Hooks (`useReducer`). Pointed at the student's own experience: `search()` in `useWeatherSearch` has to keep 5 separate `useState` setters in sync.
+- **Decision & justification:** `useReducer`. In the student's words: "все изменения списка в одном месте" (all changes to the list live in one place).
+- **Concepts explained:** —
+- **TODO:** Define the action set and its types (discriminated union). Keep the reducer pure and unit-test it (Feature 8). Decide where `SavedLocation.id` comes from and how duplicates are handled. Decide where per-item refetch effects live.
