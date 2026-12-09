@@ -1,10 +1,10 @@
 import './App.css';
 import { SearchBar } from './components/SearchBar';
-
+import { WeatherCard } from './components/WeatherCard';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
 
 export function App() {
-  const { place, weather, loading, error, search } = useWeatherSearch();
+  const { query, place, weather, loading, error, search } = useWeatherSearch();
 
   return (
     <>
@@ -18,10 +18,8 @@ export function App() {
         <section aria-label="Results">
           {loading && <p>Loading...</p>}
           {error && <p role="alert">{error}</p>}
-          {place && weather && (
-            <p>
-              {place.name}: {weather.tempC} °C
-            </p>
+          {place && weather && query && (
+            <WeatherCard place={place} weather={weather} units={query.units} />
           )}
         </section>
       </main>

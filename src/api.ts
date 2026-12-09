@@ -4,8 +4,17 @@ export async function findCity(name: string, signal?: AbortSignal): Promise<GeoR
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
     name,
   )}&count=1`;
-
-  const response = await fetch(url, { signal });
+  let response: Response;
+  try {
+    response = await fetch(url, { signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
+    throw new Error('No internet connection. Please check your network.', {
+      cause: err,
+    });
+  }
   if (!response.ok) {
     throw new Error(`Weather service is unavailable. Please try again later.`);
   }
@@ -22,7 +31,17 @@ export async function getWeather(
   signal?: AbortSignal,
 ): Promise<CachedWeather> {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code`;
-  const response = await fetch(url, { signal });
+  let response: Response;
+  try {
+    response = await fetch(url, { signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
+    throw new Error('No internet connection. Please check your network.', {
+      cause: err,
+    });
+  }
   if (!response.ok) {
     throw new Error(`Weather service is unavailable. Please try again later.`);
   }

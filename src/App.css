@@ -120,3 +120,33 @@ button:disabled {
   color: #dc2626;
   font-size: 0.9rem;
 }
+
+article {
+  display: grid;
+  gap: 4px;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #e0ecff, #f5f9ff);
+}
+
+article h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+article p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.temperature {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+section[aria-label='Results'] > p {
+  margin: 0;
+  color: var(--muted);
+}
