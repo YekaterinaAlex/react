@@ -89,3 +89,20 @@
 - **Decision & justification:** `useReducer`. In the student's words: "все изменения списка в одном месте" (all changes to the list live in one place).
 - **Concepts explained:** —
 - **TODO:** Define the action set and its types (discriminated union). Keep the reducer pure and unit-test it (Feature 8). Decide where `SavedLocation.id` comes from and how duplicates are handled. Decide where per-item refetch effects live.
+
+## 2026-12-09 — Locations reducer (`src/state/lokationsReducer.ts`)
+
+- **Did:** Student wrote a pure `locationsReducer` with a discriminated-union `LocationsAction`: `add` (ignored if the id already exists), `remove`, `refetch_started`, `refetch_success`, `refetch_error`. Every update is immutable (`map`/`filter`/spread). Commit `f31eb4f` also attaches the original error as `cause` in `api.ts`, which clears the `preserve-caught-error` warnings. Reviewed; no code changed by AI. Type-check, lint and format are clean.
+- **Options considered:** Implements the logged `useReducer` decision. Review findings: the filename typo `lokations` will spread to every import; `default: return state` hides an unhandled new action, and an exhaustiveness (`never`) check would catch it at compile time; `refetch_error` keeps the old `weather`, so it's unclear whether the card shows stale data next to the error; duplicate detection by `id` only works if the id is derived from the location rather than random.
+- **Decision & justification:** Unresolved (not student's call) — questions raised this review, not yet answered.
+- **Concepts explained:** Exhaustiveness checking with `never` on a discriminated union. An action for an id that no longer exists is a safe no-op with `map`.
+- **TODO:** Rename the file. Decide the `id` source and what counts as a duplicate. Decide what an errored card shows. Make the testing-strategy decision, then unit-test the reducer first.
+- **Skills used:** /review
+
+## 2026-12-09 — `SavedLocation.id` source & duplicate handling
+
+- **Did:** Nothing implemented.
+- **Options considered:** a random id (e.g. `crypto.randomUUID()`) vs an id derived from location data (which fields; is the same city in °C and °F one location or two?). Criteria: whether the reducer's `add` duplicate check can ever trigger; what the user expects when saving the same city twice; stability across reloads (persistence).
+- **Decision & justification:** Deferred by student — revisit after the main features.
+- **Concepts explained:** —
+- **TODO:** Saving a location (Feature 4) needs some `id`. If a provisional source is used before this decision, log it as provisional. The reducer's duplicate check depends on this decision.

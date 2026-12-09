@@ -1,3 +1,5 @@
+import type { Units } from './types';
+
 const WEATHER_CODES: Record<number, string> = {
   0: 'Clear sky',
   1: 'Mainly clear',
@@ -72,4 +74,10 @@ export function toFahrenheit(celsius: number): number {
 
 export function weatherIcon(code: number): string {
   return WEATHER_ICONS[code] ?? 'Unknown';
+}
+
+export function formatTemp(tempC: number, units: Units): string {
+  const value = units === 'imperial' ? toFahrenheit(tempC) : tempC;
+  const symbol = units === 'imperial' ? '°F' : '°C';
+  return `${value}${symbol}`;
 }
