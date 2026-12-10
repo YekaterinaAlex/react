@@ -1,11 +1,20 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useReducer } from 'react';
 import type { SavedLocation } from '../types';
 import { locationsReducer } from '../state/locationsReducer';
-import { loadLocationWeather } from '../state/loadLocationWeather';
+
+import { readFromStorage, useLocalStorage } from './useLocalStorage';
+import { useLocationRefresh } from './useLocationRefresh';
+
+const STORAGE_KEY = 'saved-locations';
 
 export function useSavedLocations() {
-  const [locations, dispatch] = useReducer(locationsReducer, []);
-  const [refreshingId, setRefreshingId] = useState<string | null>(null);
+  const [locations, dispatch] = useReducer(locationsReducer, [], () =>
+    readFromStorage<SavedLocation[]>(STORAGE_KEY, []).map((location): SavedLocation =>
+      location.status === 'loading' ? { ...location, status: 'idle' } : location,
+    ),
+  );
+  useLocalStorage(STORAGE_KEY, locations);
+  const { refresh, cancel, isRefreshing } = useLocationRefresh(locations, dispatch);
 
   function add(location: SavedLocation) {
     dispatch({ type: 'add', location });
@@ -13,40 +22,8 @@ export function useSavedLocations() {
 
   function remove(id: string) {
     dispatch({ type: 'remove', id });
-    if (id === refreshingId) setRefreshingId(null);
+    cancel(id);
   }
 
-  function refresh(id: string) {
-    dispatch({ type: 'refetch_started', id });
-    setRefreshingId(id);
-  }
-
-  const target = locations.find((l) => l.id === refreshingId);
-  const latitude = target?.latitude;
-  const longitude = target?.longitude;
-
-  useEffect(() => {
-    if (refreshingId === null || latitude === undefined || longitude === undefined) {
-      return;
-    }
-    const controller = new AbortController();
-
-    loadLocationWeather(refreshingId, latitude, longitude, controller.signal, dispatch).finally(
-      () => {
-        if (!controller.signal.aborted) setRefreshingId(null);
-      },
-    );
-
-    return () => {
-      controller.abort();
-    };
-  }, [refreshingId, latitude, longitude]);
-
-  return {
-    locations,
-    add,
-    remove,
-    refresh,
-    isRefreshing: refreshingId !== null,
-  };
+  return { locations, add, remove, refresh, isRefreshing };
 }
