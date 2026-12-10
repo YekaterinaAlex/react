@@ -7,8 +7,7 @@ import { useWeatherSearch } from './hooks/useWeatherSearch';
 
 export function App() {
   const { query, place, weather, loading, error, search } = useWeatherSearch();
-  const { locations, add, remove } = useSavedLocations();
-
+  const { locations, add, remove, refresh, isRefreshing } = useSavedLocations();
   function handleSave() {
     if (!place || !weather || !query) return;
     add({
@@ -44,7 +43,12 @@ export function App() {
           )}
         </section>
         <section aria-label="Saved locations">
-          <SavedLocations locations={locations} onRemove={remove} />
+          <SavedLocations
+            locations={locations}
+            onRemove={remove}
+            onRefresh={refresh}
+            isRefreshing={isRefreshing}
+          />
         </section>
       </main>
     </>

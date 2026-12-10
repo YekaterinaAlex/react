@@ -106,3 +106,23 @@
 - **Decision & justification:** Deferred by student — revisit after the main features.
 - **Concepts explained:** —
 - **TODO:** Saving a location (Feature 4) needs some `id`. If a provisional source is used before this decision, log it as provisional. The reducer's duplicate check depends on this decision.
+
+## 2026-12-09 — Saved-locations list: add & remove (commit `4558061`)
+
+- **Did:** Student renamed the reducer file to `locationsReducer.ts`. They added `useSavedLocations` (wraps `useReducer`, exposes `add`/`remove`), a `SavedLocations` list component (empty state, per-item Remove button, temperature via a new `formatTemp(tempC, units)`), and a Save button in `App` that builds a `SavedLocation` from the current result with `id: String(place.id)` (the geocoding id; `id` added to `GeoResult`). `WeatherCard` now uses `formatTemp`, and the icon is `aria-hidden`. Reviewed; no code changed by AI. Type-check, lint, format and the starter smoke test pass.
+- **Options considered:** No new gated decision. Using the geocoding id is a de facto provisional answer to the deferred id/duplicates question: the same city saved in °C and °F counts as a duplicate, and the second save is silently ignored. Review findings: Feature 4's per-item **refetch** isn't implemented (`refetch_*` actions are unused, and `status`/`error` aren't shown in the list); `formatTemp` still rounds only °F; a duplicate save gives no feedback; the list isn't persisted yet (Feature 5).
+- **Decision & justification:** Unresolved (not student's call) — asked the student to confirm whether `place.id` is the provisional id choice.
+- **Concepts explained:** —
+- **TODO:** Implement per-item refetch (effects with abort, per the logged `AbortController` decision). Make `formatTemp` rounding consistent. Next gated decisions: testing strategy (only the starter smoke test exists) and the `useLocalStorage` hook design (Feature 5).
+- **Skills used:** /review
+
+## 2026-12-09 — Per-item refetch design
+
+- **Did:** Nothing implemented yet.
+- **Options considered:** one refresh at a time (a single `refreshingId` state + one effect in `useSavedLocations`) vs concurrent per-item refreshes (an effect per item, e.g. inside a per-item component, or tracked from reducer `status`). Criteria: cancellation when an item is removed mid-load; what happens when a second refresh starts; single source of truth vs the reducer's `status: 'loading'`; testability. Reading: `docs/hooks.md` → Basic Hooks → Using the Effect Hook.
+- **Decision & justification:** One at a time via `refreshingId`, with the logic kept in the hook. In the student's words: "это проще всего понять (одно состояние и один эффект), не нужен отдельный компонент — логика списка остаётся в хуке" (easiest to understand: one state and one effect; no separate component needed; list logic stays in the hook).
+- **Concepts explained:** —
+- **Follow-up — concurrent refresh:** Student chose to disable all "Refresh" buttons while a refresh is in progress, so a second refresh can't abort the first. No reason given yet (Declined — justification owed; asked).
+- **Follow-up — extraction:** Student moved the per-item weather loading into a function `loadLocationWeather` outside the hook. In the student's words: "хук стал короче и проще: в эффекте остались только запуск и отмена" (the hook got shorter and simpler: the effect only starts and cancels).
+- **TODO:** Handle the edge cases raised: an aborted refresh must not leave an item stuck in `loading`; refreshing the same id twice; an item removed mid-refresh; `refreshingId` vs `status` as two sources of "is loading".
+- **Follow-up (implemented, uncommitted):** Student implemented it. `refresh()` dispatches `refetch_started` and sets `refreshingId`. The effect depends on `[refreshingId, latitude, longitude]`, where the coordinates are derived primitives, so it doesn't re-run on unrelated list changes. `loadLocationWeather(id, lat, lon, signal, dispatch)` in `src/state/` dispatches success/error and ignores `AbortError`. `.finally` resets `refreshingId` unless aborted. `remove()` clears `refreshingId` when removing the refreshing item, and the effect cleanup aborts. The list shows "Updating..." and a per-item `role="alert"` error, and Refresh buttons are disabled while `isRefreshing`. Reviewed; no code changed by AI. Type-check, lint and format are clean. Edge cases checked: remove mid-refresh, repeat refresh of the same id, and the Strict Mode double effect all behave correctly. Remaining: an errored card still shows the old temperature next to the error; Remove/Refresh buttons share the same accessible name across items; "Updating..." isn't announced to screen readers; a persisted `status: 'loading'` will matter for Feature 5; no tests yet.
