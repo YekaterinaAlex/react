@@ -1,20 +1,56 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+import './App.css';
+import { SavedLocations } from './components/SavedLocations';
+import { SearchBar } from './components/SearchBar';
+import { WeatherCard } from './components/WeatherCard';
+import { useSavedLocations } from './hooks/useSavedLocations';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+
 export function App() {
+  const { query, place, weather, loading, error, search } = useWeatherSearch();
+  const { locations, add, remove, refresh, isRefreshing } = useSavedLocations();
+  function handleSave() {
+    if (!place || !weather || !query) return;
+    add({
+      id: String(place.id),
+      name: place.name,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      units: query.units,
+      weather: weather,
+      status: 'success',
+    });
+  }
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
-    </main>
+    <>
+      <header>
+        <h1>Weather Dashboard</h1>
+      </header>
+      <main>
+        <section aria-label="Search">
+          <SearchBar onSearch={search} isLoading={loading} />
+        </section>
+        <section aria-label="Results">
+          {loading && <p>Loading...</p>}
+          {error && <p role="alert">{error}</p>}
+          {place && weather && query && (
+            <>
+              <WeatherCard place={place} weather={weather} units={query.units} />
+              <button type="button" onClick={handleSave}>
+                Save
+              </button>
+            </>
+          )}
+        </section>
+        <section aria-label="Saved locations">
+          <SavedLocations
+            locations={locations}
+            onRemove={remove}
+            onRefresh={refresh}
+            isRefreshing={isRefreshing}
+          />
+        </section>
+      </main>
+    </>
   );
 }
