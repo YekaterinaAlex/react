@@ -77,7 +77,7 @@ export function weatherIcon(code: number): string {
 }
 
 export function formatTemp(tempC: number, units: Units): string {
-  const value = units === 'imperial' ? toFahrenheit(tempC) : tempC;
+  const value = units === 'imperial' ? toFahrenheit(tempC) : Math.round(tempC);
   const symbol = units === 'imperial' ? '°F' : '°C';
   return `${value}${symbol}`;
 }

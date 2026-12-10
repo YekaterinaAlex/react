@@ -134,3 +134,12 @@
 - **Decision & justification:** The hook only writes; reading happens in the `useReducer` initializer. Declined by student — chose this but gave no reason. Justification still owed (asked).
 - **Concepts explained:** —
 - **TODO:** Justify the choice against Feature 5's "reusable custom hook" wording. Handle invalid JSON and stale `loading` status on load.
+
+## 2026-12-10 — Persistence + refresh hook extraction (commits `e119766`, `d0fdbd4`)
+
+- **Did:** Student added `src/hooks/useLocalStorage.ts`: a generic `useLocalStorage<T>(key, value)` that writes `JSON.stringify(value)` in an effect, plus a plain `readFromStorage<T>(key, fallback)` that returns the fallback on missing or unparsable JSON. `useSavedLocations` reads via `useReducer`'s lazy init (third argument) and resets persisted `status: 'loading'` items to `idle`. The refresh logic moved into a new `useLocationRefresh(locations, dispatch)` hook (`refresh`/`cancel`/`isRefreshing`). Saved-list styles were added. Reviewed; no code changed by AI. Type-check, lint and format are clean.
+- **Options considered:** Implements the logged persistence design. Review findings: `JSON.parse(text) as T` is an unchecked assertion, so valid JSON of the wrong shape (e.g. `{}`) makes `.map` throw during the first render and crashes the app; the empty `catch {}` on `setItem` silently swallows write failures (quota, private mode); `li button:first-of-type` couples layout to button order. The `useLocationRefresh` extraction wasn't discussed as a decision.
+- **Decision & justification:** Persistence design: still Declined — justification owed. `useLocationRefresh` extraction: Unresolved (not student's call) — asking now.
+- **Concepts explained:** `as` is a compile-time assertion, not a runtime check. Lazy init runs once on mount, whereas a direct `init()` call would run on every render.
+- **TODO:** Validate the parsed data's shape before trusting it. Decide what to do on write failure. Give the two justifications. Testing strategy is still undecided (only the smoke test exists). The `/quiz-me` session was left at question 1, step 3.
+- **Skills used:** /review, /quiz-me
