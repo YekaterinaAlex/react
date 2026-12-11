@@ -161,3 +161,11 @@
 - **Concepts explained:** `toBe` (same reference) vs `toEqual` (same contents). A reference-identity assertion can verify "no change" in a reducer.
 - **TODO:** Add the missing cases above. Decide what an errored card keeps (old weather?) before testing it.
 - **Skills used:** /review
+
+## 2026-12-10 — Testing strategy: network mocking
+
+- **Did:** Nothing implemented yet.
+- **Options considered:** `vi.fn`/`vi.spyOn` on global `fetch`; MSW (request-level handlers); mocking the `api.ts` module (`vi.mock`); or a combination. Criteria: how close the test is to real behavior; how many tests break when internals change but behavior doesn't; how easily abort, error and pending states can be simulated. Reading: `docs/README.md` → Vitest / RTL.
+- **Decision & justification:** A combination: mock `fetch` when testing `api.ts`, and mock the `api` module when testing the hooks and `loadLocationWeather`. Declined by student — chose this but gave no reason. Justification still owed (asked).
+- **Concepts explained:** —
+- **TODO:** Give the reason. Decide which layer the component/`App` tests mock. Decide how "user-visible behavior" is asserted (RTL queries by role/label + `userEvent`).
