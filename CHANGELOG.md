@@ -143,3 +143,12 @@
 - **Concepts explained:** `as` is a compile-time assertion, not a runtime check. Lazy init runs once on mount, whereas a direct `init()` call would run on every render.
 - **TODO:** Validate the parsed data's shape before trusting it. Decide what to do on write failure. Give the two justifications. Testing strategy is still undecided (only the smoke test exists). The `/quiz-me` session was left at question 1, step 3.
 - **Skills used:** /review, /quiz-me
+
+## 2026-12-10 — First unit tests: `src/utils.test.ts` (commit `29ea84e`)
+
+- **Did:** Student wrote 8 Vitest unit tests for `describeWeather`, `toFahrenheit`, `weatherIcon` and `formatTemp` (known code, unknown-code fallback, conversion, rounding, °C/°F formatting). `formatTemp` now rounds °C too, which closes the earlier rounding inconsistency. All 9 tests pass. Reviewed; no code changed by AI.
+- **Options considered:** Testing strategy (what to test; how to mock the network: `vi.fn`/`vi.spyOn` on `fetch`, MSW, or mocking `api.ts`; asserting user-visible behavior with RTL + `userEvent`). Reading: `docs/README.md` → Vitest / RTL. Pure-function tests don't need any of these choices. Review findings: the `weatherIcon` test locks in the `'Unknown'` fallback that renders "Unknown Unknown"; test names like "returns correct …" don't state the expected behavior; no negative-temperature case; explicit `vitest` imports here vs globals in `App.test.tsx`; no test guards the two code tables against drifting apart.
+- **Decision & justification:** Testing strategy: Unresolved — asked several times since 2026-12-08, not yet answered. Needed before hook/component tests.
+- **Concepts explained:** A test that asserts questionable current behavior makes that behavior harder to change.
+- **TODO:** Decide the testing strategy before testing hooks/components. Check coverage with `pnpm test --coverage` (or the project's coverage script).
+- **Skills used:** /review
