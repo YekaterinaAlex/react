@@ -152,3 +152,12 @@
 - **Concepts explained:** A test that asserts questionable current behavior makes that behavior harder to change.
 - **TODO:** Decide the testing strategy before testing hooks/components. Check coverage with `pnpm test --coverage` (or the project's coverage script).
 - **Skills used:** /review
+
+## 2026-12-10 — Reducer unit tests: `src/state/locationsReducer.test.ts` (commits `5a4a590`, `2ea6aac`)
+
+- **Did:** Student wrote 7 tests: add, remove, `refetch_started` → loading, `refetch_success` → success + weather + no error, `refetch_error` → error status, only the matching item changes, a duplicate `add` returns the same state reference. All 16 tests pass. Reviewed; no code changed by AI.
+- **Options considered:** No new gated decision; this is the pure update logic Feature 8 requires. Review findings: the `refetch_error` test doesn't assert the stored `error` message; immutability (input state/objects not mutated) is untested; `refetch_started` clearing a previous `error` is untested; an action for a non-existent id (the safe no-op the refresh design relies on when an item is removed mid-refresh) is untested; two `describe` blocks share the same name; test names say "adds a … status" instead of "sets"; the duplicate test depends on the still-deferred id decision.
+- **Decision & justification:** Unresolved — the testing strategy was asked repeatedly and is still unanswered.
+- **Concepts explained:** `toBe` (same reference) vs `toEqual` (same contents). A reference-identity assertion can verify "no change" in a reducer.
+- **TODO:** Add the missing cases above. Decide what an errored card keeps (old weather?) before testing it.
+- **Skills used:** /review
