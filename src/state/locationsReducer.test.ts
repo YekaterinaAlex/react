@@ -44,7 +44,9 @@ describe('locationsReducer', () => {
     expect(result[0].weather).toEqual({ tempC: 12, code: 3, fetchedAt: 1000 });
     expect(result[0].error).toBeUndefined();
   });
+});
 
+describe('locationsReducer', () => {
   it('saves error on refetch_error', () => {
     const result = locationsReducer([paris], {
       type: 'refetch_error',
