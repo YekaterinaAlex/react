@@ -1,7 +1,9 @@
 import './App.css';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ErrorTrigger } from './components/ErrorTrigger';
 import { SavedLocations } from './components/SavedLocations';
 import { SearchBar } from './components/SearchBar';
-import { WeatherCard } from './components/WeatherCard';
+import { SearchResults } from './components/SearchResults';
 import { useSavedLocations } from './hooks/useSavedLocations';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
 
@@ -31,16 +33,17 @@ export function App() {
           <SearchBar onSearch={search} isLoading={loading} />
         </section>
         <section aria-label="Results">
-          {loading && <p>Loading...</p>}
-          {error && <p role="alert">{error}</p>}
-          {place && weather && query && (
-            <>
-              <WeatherCard place={place} weather={weather} units={query.units} />
-              <button type="button" onClick={handleSave}>
-                Save
-              </button>
-            </>
-          )}
+          <ErrorBoundary>
+            <SearchResults
+              loading={loading}
+              error={error}
+              place={place}
+              weather={weather}
+              units={query?.units}
+              onSave={handleSave}
+            />
+            <ErrorTrigger />
+          </ErrorBoundary>
         </section>
         <section aria-label="Saved locations">
           <SavedLocations

@@ -169,3 +169,21 @@
 - **Decision & justification:** A combination: mock `fetch` when testing `api.ts`, and mock the `api` module when testing the hooks and `loadLocationWeather`. Declined by student — chose this but gave no reason. Justification still owed (asked).
 - **Concepts explained:** —
 - **TODO:** Give the reason. Decide which layer the component/`App` tests mock. Decide how "user-visible behavior" is asserted (RTL queries by role/label + `userEvent`).
+
+## 2026-12-11 — Test suite review (commits `ef3ea1c`…`d0f0a51`)
+
+- **Did:** Student added tests for `SearchBar` (empty-input error, `onSearch` with city + units), `WeatherCard` (name/country/°C/description, °F), `SavedLocations` (empty state, Remove/Refresh callbacks, Refresh disabled while refreshing, per-item error), `loadLocationWeather` (success/error dispatch, no dispatch on abort), `api.ts` (stubbed `fetch`: found / not found / server error / no internet / abort rethrown; `getWeather` mapping + server error), and `App` integration (`api` module mocked: search → result, not-found error, save). 37 tests pass; type-check, lint and format are clean. Reviewed; no code changed by AI.
+- **Options considered:** In practice the student mocked the `api` module for `App` too, and asserts with RTL role/label queries + `userEvent`. That de facto answers the two open strategy sub-questions. Review findings: **no hook tests** (`useWeatherSearch`, `useSavedLocations`, `useLocationRefresh`, `useLocalStorage`), so persistence (Feature 5) and refresh/abort/cleanup (Feature 6) behavior is untested; the loading indicator isn't tested; the App "saves the city" test only asserts the empty message is gone, not that Paris appears in the saved list; the api abort test checks the message `'Aborted'`, not `name === 'AbortError'` (which is what the callers rely on); there's no test that `signal` is forwarded to `fetch`; `SearchBar` trim / error-clears-on-typing / disabled-while-loading aren't tested; duplicate `describe` names again; `getByRole('button', { name: 'Remove' })` only works with a single item (the accessible-name issue).
+- **Decision & justification:** Network-mocking strategy: still Declined — justification owed.
+- **Concepts explained:** Assert on what the caller relies on (`err.name`), not incidental details (message text).
+- **TODO:** Hook tests (`renderHook`), loading-state test, stronger save assertion (`within` the saved-locations section), abort/`signal` tests, coverage check (`pnpm test --coverage`). Feature 7 (Error Boundary) not started.
+- **Skills used:** /review
+
+## 2026-12-11 — Concept: Error Boundary
+
+- **Did:** Concept explanation only; no code.
+- **Options considered:** Not yet presented. Error Boundary design criteria to come: where the boundary sits (which subtree), what the fallback shows, how the user recovers/retries, what is logged vs surfaced, how the test-trigger button demonstrates it. Reading: `docs/README.md` → Error Boundary (react.dev).
+- **Decision & justification:** Unresolved (not student's call) — design decision not yet asked; explanation step only.
+- **Concepts explained:** Error Boundaries catch errors thrown during render/lifecycle of descendants, not in event handlers or async code. Only class components can be boundaries (`getDerivedStateFromError` + `componentDidCatch`). A demo button should set state so the throw happens during render. The fallback needs a recovery path. Asked the student to explain it back.
+- **TODO:** Student explains it back; then the Error Boundary design decision.
+- **Skills used:** /explain
