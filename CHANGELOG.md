@@ -97,3 +97,35 @@
 - **Decision & justification:** Separate `CharacterList` and `CharacterCard` — "Reusable components."
 - **Concepts explained:** Container (route/page reads loader data) vs presentational components (props only).
 - **TODO:** Define each component's props; decide which one knows about the router (links that preserve the query string); empty-state rendering for `status: 'empty'`.
+
+## 2026-12-15 — Catalog loader & list rendering (review)
+
+- **Did:** Student implemented `catalogLoader` in `CatalogPage.tsx` (reads `page`/`search` from `request.url`, validates `page` with `Number.isInteger` and `> 0`, redirects to the same pathname with `page=1` keeping other params, calls `getCharacters` with `request.signal`), wired it in `router.tsx`, rendered `success` / `empty` / `out-of-range` via `useLoaderData<typeof catalogLoader>()`; added `CharacterList` / `CharacterCard` (props only, no router hooks), `CatalogPage.css`, author info on About, `<h2>` in details. Updated the App smoke test to mock `getCharacters` with `vi.mock`. Coach review: lint and tsc clean, tests pass; `pnpm format` fails on `src/App.test.tsx`.
+- **Options considered:** n/a — implementation of earlier decisions.
+- **Decision & justification:** `params` vs `request` answered in code — the catalog loader reads `request` (query string).
+- **Concepts explained:** —
+- **TODO:** `out-of-range` only shows a message — the URL keeps the wrong page, against the student's "URL always matches state" decision; nested `<main>` (RootLayout + CatalogPage); no `errorElement` yet; no pagination controls, no card → detail link, no search control, no loading indicator yet; `pnpm format:fix`; stale comment in `App.tsx`. Testing-strategy decision (how to render routes in unit tests) not made yet.
+
+## 2026-12-15 — Out-of-range redirect
+
+- **Did:** Student updated `catalogLoader`: `out-of-range` → `redirect` to the same pathname with `page=<totalPages>` (other params kept); `empty` on `page > 1` → `redirect` to `page=1`; removed the "Page N does not exist" message. Coach review: lint and tsc clean, tests pass; `pnpm format` fails on 2 files.
+- **Options considered:** Redirect an out-of-range page to the first page vs the last page (`totalPages`). Criteria: what the user most likely wanted, consistency with "URL always matches state", number of extra requests.
+- **Decision & justification:** Redirect to the last page — "to keep the user near their results."
+- **Concepts explained:** —
+- **TODO:** An empty search on `page > 1` now costs 3 requests (page N, page 1, then page 1 again after the redirect); nested `<main>` still present; `errorElement`; `pnpm format:fix`.
+
+## 2026-12-15 — Pagination controls: navigation element
+
+- **Did:** Decided how Prev/Next navigate. No code yet.
+- **Options considered:** `<Link>` (real anchor: middle-click, open in new tab, keyboard, visible href) vs `<button>` + `useNavigate()`. Criteria: accessibility and native link behaviour, how a disabled edge (Prev on page 1, Next on last page) is expressed, how the target URL keeps `search` and the current pathname.
+- **Decision & justification:** React Router `<Link>` — one-line reason still to be given.
+- **Concepts explained:** —
+- **TODO:** Reason for `<Link>`; how to represent Prev/Next at the edges (an `<a>` has no `disabled`); which component renders the controls and its props (`totalPages` from `data.data.info`); whether the open detail stays open on page change.
+
+## 2026-12-15 — Pagination component (review)
+
+- **Did:** Student added `src/components/Pagination.tsx` + `Pagination.css`: `<nav aria-label="Pagination">` with Prev/Next `<Link>`s and "Page X of Y"; target built from current `useSearchParams()` with only `page` changed and `location.pathname` kept; Prev/Next not rendered at the edges; rendered by `CatalogPage` only on `success`, `currentPage` read from `useSearchParams()`, `totalPages` from `data.data.info.pages`. Coach review: lint and tsc clean, tests pass; `pnpm format` fails on `Pagination.css` and `CatalogPage.tsx` (line width 100, trailing commas).
+- **Options considered:** Edge handling: don't render vs non-link text vs `aria-disabled` link. Detail on page change: keep pathname (detail stays open) vs go to `/` (detail closes).
+- **Decision & justification:** Edges — links not rendered; detail stays open on page change (pathname kept). Both chosen in code; one-line reasons still to be given.
+- **Concepts explained:** A relative `to="?page=2"` resolves against the route where the `<Link>` renders (`/`), so it would drop `/character/:id` — `location.pathname` is what keeps the detail open; in data mode location and loader data update together after loaders finish.
+- **TODO:** Reasons for `<Link>`, edge handling and keeping the detail open; `Pagination` mixes a prop (`currentPage`) with router hooks (`search`) — decide on one source; layout shift when Prev disappears; arrow characters in the accessible name; nested `<main>`, `errorElement`, `pnpm format:fix` still open.

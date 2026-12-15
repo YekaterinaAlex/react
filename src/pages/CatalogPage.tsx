@@ -1,7 +1,14 @@
-import { Outlet, redirect, useLoaderData, type LoaderFunctionArgs } from 'react-router';
+import {
+  Outlet,
+  redirect,
+  useLoaderData,
+  useSearchParams,
+  type LoaderFunctionArgs,
+} from 'react-router';
 import { CharacterList } from '../components/CharacterList';
 import { getCharacters } from '../api/characters';
 import './CatalogPage.css';
+import { Pagination } from '../components/Pagination';
 
 export async function catalogLoader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
@@ -12,20 +19,36 @@ export async function catalogLoader({ request }: LoaderFunctionArgs) {
   }
   const search = url.searchParams.get('search') ?? '';
 
-  return await getCharacters(page, search, request.signal);
+  const result = await getCharacters(page, search, request.signal);
+  if (result.status === 'out-of-range') {
+    url.searchParams.set('page', String(result.totalPages));
+
+    return redirect(url.pathname + url.search);
+  }
+  if (result.status === 'empty' && page > 1) {
+    url.searchParams.set('page', '1');
+    return redirect(url.pathname + url.search);
+  }
+  return result;
 }
 
 export default function CatalogPage() {
   const data = useLoaderData<typeof catalogLoader>();
-
+  const [searchParams] = useSearchParams();
+  const currentPage = Number(searchParams.get('page'));
   return (
-    <main className="catalog-page">
+    <section className="catalog-page">
       <h1 className="catalog-title">Character Catalog</h1>
 
-      {data.status === 'success' && <CharacterList characters={data.data.results} />}
+      {data.status === 'success' && (
+        <>
+          <CharacterList characters={data.data.results} />
+          <Pagination currentPage={currentPage} totalPages={data.data.info.pages} />
+        </>
+      )}
       {data.status === 'empty' && <p className="catalog-message">No characters found.</p>}
-      {data.status === 'out-of-range' && <p>Page {data.requestedPage} does not exist.</p>}
+
       <Outlet />
-    </main>
+    </section>
   );
 }
