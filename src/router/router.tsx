@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 
 import RootLayout from '../layouts/RootLayout';
-import CatalogPage from '../pages/CatalogPage';
+import CatalogPage, { catalogLoader } from '../pages/CatalogPage';
 import AboutPage from '../pages/AboutPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import CharacterDetails from '../components/CharacterDetails';
@@ -14,6 +14,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         Component: CatalogPage,
+        loader: catalogLoader,
         children: [
           {
             path: 'character/:id',
