@@ -6,11 +6,18 @@ type CharacterCardProps = {
 
 export function CharacterCard({ character }: CharacterCardProps) {
   return (
-    <article>
-      <h2>{character.name}</h2>
-      <p>{character.status}</p>
-      <p>{character.species}</p>
-      <img src={character.image} alt={character.name} />
+    <article className="character-card">
+      <img src={character.image} alt={character.name} loading="lazy" />
+
+      <div className="character-card-content">
+        <h2>{character.name}</h2>
+
+        <p className="character-status" data-status={character.status}>
+          {character.status}
+        </p>
+
+        <p>{character.species}</p>
+      </div>
     </article>
   );
 }

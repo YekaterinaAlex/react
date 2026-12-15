@@ -7,7 +7,7 @@ type CharacterListProps = {
 
 export function CharacterList({ characters }: CharacterListProps) {
   return (
-    <section>
+    <section className="character-list">
       {characters.map((character) => (
         <CharacterCard key={character.id} character={character} />
       ))}
