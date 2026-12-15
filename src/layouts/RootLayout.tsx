@@ -1,20 +1,31 @@
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
+
+import './RootLayout.css';
 
 export default function RootLayout() {
   return (
-    <>
-      <header>
-        <nav>
-          <NavLink to="/?page=1" end>
-            Home
-          </NavLink>
-          <NavLink to="/about">About</NavLink>
-        </nav>
+    <div className="root-layout">
+      <header className="header">
+        <div className="header-content">
+          <Link to="/?page=1" className="logo">
+            Rick & Morty
+          </Link>
+
+          <nav className="navigation" aria-label="Main navigation">
+            <NavLink to="/?page=1" className="nav-link">
+              Home
+            </NavLink>
+
+            <NavLink to="/about" className="nav-link">
+              About
+            </NavLink>
+          </nav>
+        </div>
       </header>
 
-      <main>
+      <main className="main-content">
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }
