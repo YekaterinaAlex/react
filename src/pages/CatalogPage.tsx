@@ -9,6 +9,7 @@ import { CharacterList } from '../components/CharacterList';
 import { getCharacters } from '../api/characters';
 import './CatalogPage.css';
 import { Pagination } from '../components/Pagination';
+import { SearchForm } from '../components/SearchForm';
 
 export async function catalogLoader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
@@ -39,7 +40,7 @@ export default function CatalogPage() {
   return (
     <section className="catalog-page">
       <h1 className="catalog-title">Character Catalog</h1>
-
+      <SearchForm />
       {data.status === 'success' && (
         <>
           <CharacterList characters={data.data.results} />

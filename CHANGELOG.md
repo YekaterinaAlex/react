@@ -118,9 +118,9 @@
 
 - **Did:** Decided how Prev/Next navigate. No code yet.
 - **Options considered:** `<Link>` (real anchor: middle-click, open in new tab, keyboard, visible href) vs `<button>` + `useNavigate()`. Criteria: accessibility and native link behaviour, how a disabled edge (Prev on page 1, Next on last page) is expressed, how the target URL keeps `search` and the current pathname.
-- **Decision & justification:** React Router `<Link>` — one-line reason still to be given.
+- **Decision & justification:** React Router `<Link>` — "Link — обычная внутренняя навигация" (pagination is ordinary in-app navigation).
 - **Concepts explained:** —
-- **TODO:** Reason for `<Link>`; how to represent Prev/Next at the edges (an `<a>` has no `disabled`); which component renders the controls and its props (`totalPages` from `data.data.info`); whether the open detail stays open on page change.
+- **TODO:** How to represent Prev/Next at the edges (an `<a>` has no `disabled`); which component renders the controls and its props (`totalPages` from `data.data.info`); whether the open detail stays open on page change.
 
 ## 2026-12-15 — Pagination component (review)
 
@@ -128,4 +128,36 @@
 - **Options considered:** Edge handling: don't render vs non-link text vs `aria-disabled` link. Detail on page change: keep pathname (detail stays open) vs go to `/` (detail closes).
 - **Decision & justification:** Edges — links not rendered; detail stays open on page change (pathname kept). Both chosen in code; one-line reasons still to be given.
 - **Concepts explained:** A relative `to="?page=2"` resolves against the route where the `<Link>` renders (`/`), so it would drop `/character/:id` — `location.pathname` is what keeps the detail open; in data mode location and loader data update together after loaders finish.
-- **TODO:** Reasons for `<Link>`, edge handling and keeping the detail open; `Pagination` mixes a prop (`currentPage`) with router hooks (`search`) — decide on one source; layout shift when Prev disappears; arrow characters in the accessible name; nested `<main>`, `errorElement`, `pnpm format:fix` still open.
+- **TODO:** Reasons for edge handling and keeping the detail open; `Pagination` mixes a prop (`currentPage`) with router hooks (`search`) — decide on one source; layout shift when Prev disappears; arrow characters in the accessible name; nested `<main>`, `errorElement`, `pnpm format:fix` still open.
+
+## 2026-12-15 — Search control
+
+- **Did:** Decided how the search control updates the URL. No code yet.
+- **Options considered:** React Router `<Form method="get">` vs a controlled input + `navigate()` / `setSearchParams`. Criteria: how fields become query params, how much navigation code is hand-written, integration with loaders, what happens to `page` on submit, where the form submits (open detail kept or closed), keeping the input in sync with the URL on Back/Forward, trimming / empty search, labelling the input. Reading: React Router `Form` API (`action`, `method`); `docs/router.md` §2 (Navigating).
+- **Decision & justification:** `<Form method="get">` — "It automatically converts form fields into URL search parameters, reduces manual navigation logic, and integrates with React Router loaders."
+- **Concepts explained:** A GET `<Form>` rebuilds the whole query string from its fields only (so `page` is dropped unless sent); without `action` it submits to the route it renders in; `defaultValue` is read once, so the input won't follow Back/Forward unless remounted (e.g. via `key`); Enter submits a form natively.
+- **TODO:** Decide how `page=1` is set on submit (loader redirect vs hidden input) and whether an open detail closes on a new search; trim / empty-search handling; accessible label.
+
+## 2026-12-16 — Search: detail on new search
+
+- **Did:** Decided what happens to an open detail panel when a new search is submitted. No code yet.
+- **Options considered:** Submit to `/` (detail closes) vs submit to the current pathname (detail stays open). Criteria: whether the open character can still be in the new results, what a `<Form>` without `action` submits to, consistency with pagination (which keeps the detail open).
+- **Decision & justification:** Close the detail on a new search — "the previously selected character may not match the new search results."
+- **Concepts explained:** A `<Form>` with no `action` submits to the route it renders in; an explicit `action` fixes the target regardless of where the form lives.
+- **TODO:** Decide how `page=1` is set on submit (loader redirect vs hidden input); trim / empty-search handling; accessible label; where `SearchForm` is rendered.
+
+## 2026-12-16 — Search: page reset on submit
+
+- **Did:** Decided how a new search resets pagination. No code yet.
+- **Options considered:** Rely on the loader's missing-page redirect to add `page=1` vs send `page=1` from the form via a hidden input. Criteria: number of navigations per search, whether "search resets to page 1" is explicit in the code, readability.
+- **Decision & justification:** Hidden input `page=1` — "to reset pagination directly and avoid an unnecessary redirect."
+- **Concepts explained:** A GET `<Form>` serialises all named fields, including hidden inputs, in DOM order.
+- **TODO:** Write `SearchForm.tsx`; trim / empty-search handling; accessible label; where `SearchForm` is rendered; explicit `action` vs implicit target.
+
+## 2026-12-16 — SearchForm (review)
+
+- **Did:** Student wrote `src/components/SearchForm.tsx` + `SearchForm.css`: `<Form method="get" action="/">` with `type="search"` input `name="search"` (`defaultValue` from `useSearchParams`, `aria-label`, placeholder), hidden `page=1`, submit button; rendered in `CatalogPage` above the list. `CatalogPage` root changed from `<main>` to `<section>` (fixes the nested `<main>`). Coach review: lint and tsc clean, tests pass; `pnpm format` fails on `CatalogPage.tsx`.
+- **Options considered:** n/a — implementation of the logged search decisions.
+- **Decision & justification:** Explicit `action="/"` makes "close the detail on a new search" visible in code; hidden `page=1` implements the page reset — both as logged earlier.
+- **Concepts explained:** `defaultValue` is read only on mount and `CatalogPage` stays mounted between searches, so the input doesn't follow Back/Forward without a `key`; hidden-input order sets query-param order.
+- **TODO:** Add `key` so the input follows the URL; decide trimming / whitespace-only / empty `search=`; `pnpm format:fix`. Still open: `errorElement`, loading indicator (`useNavigation`), card → detail link, detail loader, testing strategy (coverage ~28%).
