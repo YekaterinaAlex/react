@@ -87,6 +87,59 @@
   font-size: 18px;
 }
 
+.character-card-link {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 12px;
+}
+
+.character-card-link:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 4px;
+}
+
+.character-card-link .character-card {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.catalog-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.catalog-layout.with-details {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.catalog-list-panel {
+  min-width: 0;
+}
+
+.catalog-details-panel {
+  position: sticky;
+  top: 24px;
+  min-width: 0;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .catalog-layout.with-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-details-panel {
+    position: static;
+    max-height: none;
+    grid-row: 1;
+  }
+}
+
 @media (max-width: 600px) {
   .catalog-page {
     padding: 16px;

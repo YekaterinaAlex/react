@@ -2,6 +2,7 @@ import {
   Outlet,
   redirect,
   useLoaderData,
+  useMatch,
   useSearchParams,
   type LoaderFunctionArgs,
 } from 'react-router';
@@ -37,19 +38,32 @@ export default function CatalogPage() {
   const data = useLoaderData<typeof catalogLoader>();
   const [searchParams] = useSearchParams();
   const currentPage = Number(searchParams.get('page'));
+  const isDetailsOpen = useMatch('/character/:id') !== null;
+
   return (
     <section className="catalog-page">
       <h1 className="catalog-title">Character Catalog</h1>
-      <SearchForm />
-      {data.status === 'success' && (
-        <>
-          <CharacterList characters={data.data.results} />
-          <Pagination currentPage={currentPage} totalPages={data.data.info.pages} />
-        </>
-      )}
-      {data.status === 'empty' && <p className="catalog-message">No characters found.</p>}
 
-      <Outlet />
+      <SearchForm />
+
+      <div className={`catalog-layout ${isDetailsOpen ? 'with-details' : ''}`}>
+        <div className="catalog-list-panel">
+          {data.status === 'success' && (
+            <>
+              <CharacterList characters={data.data.results} />
+              <Pagination currentPage={currentPage} totalPages={data.data.info.pages} />
+            </>
+          )}
+
+          {data.status === 'empty' && <p className="catalog-message">No characters found.</p>}
+        </div>
+
+        {isDetailsOpen && (
+          <div className="catalog-details-panel">
+            <Outlet />
+          </div>
+        )}
+      </div>
     </section>
   );
 }

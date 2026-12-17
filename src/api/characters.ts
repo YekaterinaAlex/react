@@ -46,7 +46,9 @@ export async function getCharacterById(id: string, signal: AbortSignal): Promise
 
   const response = await fetch(url, { signal: signal });
   if (response.status === 404) {
-    throw new Error('Character not found');
+    throw new Response('Character not found', {
+      status: 404,
+    });
   }
 
   if (!response.ok) {

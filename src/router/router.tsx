@@ -4,7 +4,10 @@ import RootLayout from '../layouts/RootLayout';
 import CatalogPage, { catalogLoader } from '../pages/CatalogPage';
 import AboutPage from '../pages/AboutPage';
 import NotFoundPage from '../pages/NotFoundPage';
-import CharacterDetails from '../components/CharacterDetails';
+import CharacterDetails, {
+  CharacterDetailsErrorBoundary,
+  characterLoader,
+} from '../components/CharacterDetails';
 
 export const router = createBrowserRouter([
   {
@@ -19,6 +22,8 @@ export const router = createBrowserRouter([
           {
             path: 'character/:id',
             Component: CharacterDetails,
+            loader: characterLoader,
+            ErrorBoundary: CharacterDetailsErrorBoundary,
           },
         ],
       },

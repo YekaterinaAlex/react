@@ -161,3 +161,53 @@
 - **Decision & justification:** Explicit `action="/"` makes "close the detail on a new search" visible in code; hidden `page=1` implements the page reset — both as logged earlier.
 - **Concepts explained:** `defaultValue` is read only on mount and `CatalogPage` stays mounted between searches, so the input doesn't follow Back/Forward without a `key`; hidden-input order sets query-param order.
 - **TODO:** Add `key` so the input follows the URL; decide trimming / whitespace-only / empty `search=`; `pnpm format:fix`. Still open: `errorElement`, loading indicator (`useNavigation`), card → detail link, detail loader, testing strategy (coverage ~28%).
+
+## 2026-12-17 — Detail loader: validate the id
+
+- **Did:** Decided to validate `:id` in the detail route's loader before calling the API. No loader code yet.
+- **Options considered:** Validate `params.id` in the loader vs pass it straight to `getCharacterById` and let the API reject it. Criteria: wasted requests for impossible ids, where route-param validation belongs vs data fetching, odd inputs the API accepts (`1,2` returns an array). Reading: React Router `loader` (`params`), `data()` / `isRouteErrorResponse`.
+- **Decision & justification:** Validate in the loader — "Client-side validation prevents unnecessary API requests with invalid IDs and separates route parameter validation from API data fetching."
+- **Concepts explained:** `/api/character/1,2` returns an array, not a `Character`; `Number("007")` is `7`; invalid-id outcomes: redirect to the list, throw a 404 to the error UI, or treat like a missing id.
+- **Valid id rule (student):** `/^[1-9]\d*$/.test(id)` — a positive integer with no leading zeros. Coach checked it: accepts `5`, `42`; rejects `abc`, `0`, `-3`, `2.5`, `1,2`, `007`, ` 5`, `1e1`, empty.
+- **Invalid-id outcome (student):** throw a 404 — "so the error UI shows Character not found." Options were: redirect to the list, throw a 404 to the error UI, or treat like a missing id.
+- **TODO:** Make a missing id (`999999`, currently a plain `Error` from `getCharacterById`) consistent with the invalid-id 404; place an `errorElement` on the detail route so the list stays visible; write the loader in the detail component file and wire it in `router.tsx`. Search review fixes (`key`, trimming) were committed without being applied — still open.
+
+## 2026-12-17 — Detail loader (review)
+
+- **Did:** Student added `characterLoader` in `src/components/CharacterDetails.tsx` (handles `params.id` being `undefined`, validates with `/^[1-9]\d*$/`, throws `new Response('Character not found', { status: 404 })`, calls `getCharacterById(id, request.signal)`), wired it in `router.tsx`; changed `getCharacterById` to throw a `404` `Response` instead of a plain `Error`, so invalid and missing ids now fail the same way without the API layer importing React Router. Coach review: tsc clean, tests pass; lint passes with 1 warning (`require-unicode-regexp`); `pnpm format` fails on `characters.ts` and `router.tsx` (editor reformatting at 80 cols, trailing commas removed).
+- **Options considered:** n/a — implementation of the logged detail-loader decisions.
+- **Decision & justification:** Missing id converted in the API layer using the web-standard `Response` (keeps "no React Router in the API layer").
+- **Concepts explained:** A thrown error renders the nearest `errorElement` above the throwing route; with none defined, React Router's default error screen replaces the whole app; `isRouteErrorResponse` recognises thrown `Response`s.
+- **TODO:** Add an error UI on the detail route (list must stay visible); `CharacterDetails` still ignores loader data (`useLoaderData`); loading indicator and close control (Feature 4); add the `u` regex flag; fix editor formatter / `pnpm format:fix`; reason why a missing character is an error (not an empty state) still owed; `CharacterDetails` location (`components/` vs `pages/`) still open.
+
+## 2026-12-17 — Detail error UI (review)
+
+- **Did:** Student added `CharacterDetailsErrorBoundary` in `CharacterDetails.tsx` (`useRouteError()` + `isRouteErrorResponse(error) && error.status === 404` → "Character not found.", otherwise "Failed to load character details.") and set it as the detail route's `ErrorBoundary`, so only the detail panel is replaced and the list stays visible. Coach review: tsc clean, tests pass; lint passes with the `require-unicode-regexp` warning; `pnpm format` fails on `characters.ts`.
+- **Options considered:** Error UI on the detail route vs on the catalog/root route (criterion: the list must stay visible when only the detail fails).
+- **Decision & justification:** Detail-route `ErrorBoundary` — implements the logged "404 → error UI shows Character not found" decision.
+- **Concepts explained:** A route's `ErrorBoundary` renders in that route's place inside the parent `<Outlet />`; 404 vs other failures distinguished with `isRouteErrorResponse`.
+- **TODO:** Error state has no way back to the list (close link keeping `page`/`search`); catalog and root routes still have no error UI (list fetch failure → default error screen); `CharacterDetails` still ignores loader data; loading indicator; `u` flag; `pnpm format:fix`.
+
+## 2026-12-17 — Character details view (review)
+
+- **Did:** Student rendered loader data in `CharacterDetails` (`useLoaderData<typeof characterLoader>()`: image, name, status, species, gender, origin, location, episode count) inside an `<aside>`, added `CharacterDetails.css` and styled error messages; `CatalogPage` now uses `useMatch('/character/:id')` to switch to a two-column grid (list + sticky detail panel; stacked with the detail first under 768px) and only renders the `<Outlet />` when a detail is open. Coach review: tsc clean, tests pass; lint passes with the `require-unicode-regexp` warning; `pnpm format` fails on `characters.ts`, `CharacterDetails.tsx`, `CatalogPage.tsx`.
+- **Options considered:** n/a — implementation of the master-detail layout from the route-tree decision.
+- **Decision & justification:** Detecting an open detail with `useMatch` — chosen in code; one-line reason not yet given.
+- **Concepts explained:** `useMatch` vs `useOutlet()` (returns `null` when no child route matches) as ways to know whether a child is rendered.
+- **TODO:** Close control (normal + error state) keeping `page`/`search`; loading indicator while details load (Feature 4); card → detail link; status line has no label; image `alt` duplicates the heading; trailing space in the `className` template; `u` flag; `pnpm format:fix`.
+
+## 2026-12-17 — Card → detail navigation
+
+- **Did:** Decided how a card opens its detail. No code yet.
+- **Options considered:** `<Link>` / `<NavLink>` (real anchor, active styling) vs `<button>` + `useNavigate()`. Criteria: native link behaviour (open in new tab, keyboard), consistency with pagination, how the target keeps `page`/`search`, which component knows about the router (cards were props-only), accessible name of a whole-card link.
+- **Decision & justification:** React Router `<Link>` — one-line reason still to be given.
+- **Concepts explained:** —
+- **TODO:** Reason; where the link is built (card vs list vs page) and how it keeps the query string; whole card vs name as the link; active-card highlight (`NavLink`?); close control.
+
+## 2026-12-17 — Close control & card link (review)
+
+- **Did:** Student wrapped each `CharacterCard` in a `<Link to={{ pathname: '/character/:id', search: searchParams.toString() }}>` (whole card clickable, query kept, card now reads `useSearchParams`); added `CloseDetailsLink` (`<Link>` to `pathname: '/'` with the current query, `aria-label="Close character details"`, visible `×`) used in the details view and both error states; added card-link and close-button styles. Coach review: tsc clean, tests pass; lint passes with the `require-unicode-regexp` warning; `pnpm format` fails on 4 files.
+- **Options considered:** For the URL: built by the card vs passed in by the parent. For the target: whole card vs name only as the link.
+- **Decision & justification:** Card builds its own link; whole card is the link — both chosen in code, reasons not yet given. `<Link>` reason (from the previous entry) still owed.
+- **Concepts explained:** `to` as an object (`pathname` + `search`) swaps the path and keeps the query — the mirror of `Pagination`, which keeps the path and swaps the query.
+- **TODO:** Whole-card link's accessible name repeats the name (image `alt` + heading); close link position differs between the two error states; focus after open/close; detail opens above the list on mobile; loading indicator (last Feature 4 item); `u` flag; `pnpm format:fix`.
