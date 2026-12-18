@@ -1,11 +1,22 @@
 import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
 import { App } from './App';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see TASK.md, Feature 8).
+vi.mock('./api/characters', () => ({
+  getCharacters: vi.fn().mockResolvedValue({
+    status: 'empty',
+  }),
+}));
+
 describe('App', () => {
-  it('renders the starting heading', () => {
+  it('renders the catalog heading', async () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: /character catalog/iu })).toBeInTheDocument();
+
+    expect(
+      await screen.findByRole('heading', {
+        name: /character catalog/iu,
+      }),
+    ).toBeInTheDocument();
   });
 });
