@@ -211,3 +211,51 @@
 - **Decision & justification:** Card builds its own link; whole card is the link — both chosen in code, reasons not yet given. `<Link>` reason (from the previous entry) still owed.
 - **Concepts explained:** `to` as an object (`pathname` + `search`) swaps the path and keeps the query — the mirror of `Pagination`, which keeps the path and swaps the query.
 - **TODO:** Whole-card link's accessible name repeats the name (image `alt` + heading); close link position differs between the two error states; focus after open/close; detail opens above the list on mobile; loading indicator (last Feature 4 item); `u` flag; `pnpm format:fix`.
+
+## 2026-12-18 — Status check (review)
+
+- **Did:** Student committed and pushed `a32a3f7` (details panel, card link, close link). Coach ran all checks on the branch: lint clean (the `u` flag was added, no warnings), format clean, tsc clean, build OK, 1 unit test passing; coverage 27.63% statements (threshold 80%).
+- **Options considered:** n/a — status review.
+- **Decision & justification:** n/a — no new decision this step.
+- **Concepts explained:** —
+- **TODO:** Loading indicator for details (last Feature 4 item); testing-strategy decision and unit tests (coverage); E2E scope; catalog/root error UI; image `alt` duplication; search input `key` + trimming. Reasons still owed: `<Link>` on cards, card builds its own URL, whole-card link, `useMatch`, missing character as an error, `CharacterDetails` location.
+
+## 2026-12-18 — Loading indicators
+
+- **Did:** Decided how loading is shown. No code yet.
+- **Options considered:** One global indicator (e.g. in `RootLayout`) vs contextual indicators (detail panel vs list) driven by `useNavigation()`; criteria: the task's "loading indicator while details load", telling detail loading from list loading, initial page load, accessibility of the pending state. Reading: React Router `useNavigation`, `HydrateFallback`.
+- **Decision & justification:** Contextual indicators with `useNavigation()` — "Contextual loading provides more precise feedback about which part of the interface is loading and allows users to continue viewing the catalog while character details are being fetched."
+- **Concepts explained:** `navigation.state` is `'loading'` for link clicks and GET `<Form>` submits (`'submitting'` is only for non-GET); `navigation.location` is where the app is going; on the very first load `useNavigation()` stays `'idle'` — that phase is covered by `HydrateFallback`; parent loaders re-run when the search params change, so paging with a detail open also re-runs the detail loader (`shouldRevalidate` can prevent that).
+- **TODO:** Decide how to detect "detail is loading" vs "list is loading" from `navigation.location`; first-load fallback; `aria-busy` / `role="status"`.
+
+## 2026-12-18 — Loading indicators (review)
+
+- **Did:** Student added `LoadingSpinner` (`message` prop, `role="status"`, decorative circle `aria-hidden`, `prefers-reduced-motion` respected) and contextual loading in `CatalogPage` via `useNavigation()` + `useLocation()` + `matchPath`: `isDetailsLoading` when heading to `/character/:id`; `isCatalogLoading` when heading to the catalog and the query changes (or the path stays the same); the detail panel opens with a spinner while details load, the list stays visible with its own spinner. Coach review: tsc clean, tests pass; **lint fails** (`jsx-a11y/prefer-tag-over-role`: use `<output>` instead of `role="status"`) and warns `max-lines-per-function` for `CatalogPage` (66 > 50); `pnpm format` fails on `CatalogPage.tsx`.
+- **Options considered:** n/a — implementation of the logged contextual-loading decision.
+- **Decision & justification:** Conditions traced by the coach against open card, switch card, next page (with and without detail), search, close, About — all behave as intended.
+- **Concepts explained:** The `isQueryChanged` rule mirrors React Router's default revalidation (parent loaders re-run when search params change); `<output>` carries the implicit `status` role.
+- **TODO:** Fix the lint error; extract the loading logic out of `CatalogPage` (pure function or custom hook — also unit-testable); first-load `HydrateFallback`; `'/character/:id'` pattern repeated in 3 places; no close control while details load; `pnpm format:fix`.
+
+## 2026-12-18 — First-load fallback
+
+- **Did:** Decided what renders while loaders run on the very first page load (when `useNavigation()` is still `'idle'`). No code yet.
+- **Options considered:** `HydrateFallback` on the root route (whole app replaced) vs on the catalog route (layout + nav render, catalog area shows the fallback) vs none (blank page + React Router warning); new fallback UI vs reusing `LoadingSpinner`. Criteria: what stays visible on a deep link, consistency with contextual loading, duplicated UI. Reading: `HydrateFallback` on the React Router Route API page.
+- **Decision & justification:** Catalog-level `HydrateFallback` reusing `LoadingSpinner` — "This approach preserves the application layout and navigation during initial data loading, follows the contextual loading strategy, and avoids duplicating loading UI."
+- **Concepts explained:** On first load React Router renders routes without pending loaders (`RootLayout`) and shows the `HydrateFallback` of the highest route whose loader is still running; a deep link to `/character/:id` waits for both loaders under the catalog's fallback.
+- **TODO:** Implement; note that `SearchForm` and the heading live inside `CatalogPage`, so they are hidden during the fallback.
+
+## 2026-12-18 — Loader placement revised
+
+- **Did:** Student started moving loaders out of the page/component files into `src/loaders/` (`catalogLoader.ts` created) and moving components into per-component folders. Work in progress, not reviewed yet.
+- **Options considered:** Keep loaders in the page files (earlier decision, "keep related logic together") vs separate loader modules. Criteria: file size / `max-lines-per-function`, fast refresh (non-component exports in component files), testing loaders without rendering, cohesion of a route's code.
+- **Decision & justification:** Separate loader modules — supersedes the 2026-12-15 "Loader file placement" decision: "Separating route data loading from UI rendering reduces component file size, improves readability, follows the Separation of Concerns principle, and makes loader logic easier to test independently."
+- **Concepts explained:** —
+- **TODO:** Finish the move (`characterLoader`, router imports); folder name typo `src/components/Pgination/`; then review together with the loading fixes.
+
+## 2026-12-18 — Restructure, loading fixes & first-load fallback (review)
+
+- **Did:** Student moved `catalogLoader` to `src/loaders/catalogLoader.ts` (page imports only its type), extracted the loading conditions into `src/hooks/useCatalogNavigation.tsx`, moved components into per-component folders, switched `LoadingSpinner` to `<output>`, and added `CatalogFallback` (heading + reused `LoadingSpinner`) as the catalog route's `HydrateFallback`. Coach review: lint clean (no warnings — `max-lines-per-function` resolved), format clean, tsc clean, build OK, 1 test passing.
+- **Options considered:** n/a — implementation of the logged loader-placement, contextual-loading and first-load decisions.
+- **Decision & justification:** Fallback shows the catalog heading as well as the spinner — chosen in code.
+- **Concepts explained:** `<output>` has the implicit `status` role; `import type` keeps the loader out of the page's runtime imports.
+- **TODO:** `characterLoader` still lives in `CharacterDetails.tsx` (inconsistent with the revised placement); folder typo `Pgination/`; hook file has no JSX (`.ts`); `CatalogFallback` duplicates the heading and imports page CSS from `components/`; `'/character/:id'` in 3 places; stage moves with `git add -A` so git records renames. Feature 4 complete once committed.

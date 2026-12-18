@@ -1,13 +1,15 @@
 import { createBrowserRouter } from 'react-router';
 
 import RootLayout from '../layouts/RootLayout';
-import CatalogPage, { catalogLoader } from '../pages/CatalogPage';
+import CatalogPage from '../pages/CatalogPage';
+import { catalogLoader } from '../loaders/catalogLoader';
 import AboutPage from '../pages/AboutPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import CharacterDetails, {
   CharacterDetailsErrorBoundary,
-  characterLoader,
-} from '../components/CharacterDetails';
+} from '../components/CharacterDetails/CharacterDetails';
+import { CatalogFallback } from '../components/CatalogFallback';
+import { characterLoader } from '../loaders/characterLoader';
 
 export const router = createBrowserRouter([
   {
@@ -18,6 +20,7 @@ export const router = createBrowserRouter([
         path: '/',
         Component: CatalogPage,
         loader: catalogLoader,
+        HydrateFallback: CatalogFallback,
         children: [
           {
             path: 'character/:id',

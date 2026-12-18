@@ -1,53 +1,27 @@
-import {
-  Outlet,
-  redirect,
-  useLoaderData,
-  useMatch,
-  useSearchParams,
-  type LoaderFunctionArgs,
-} from 'react-router';
+import { Outlet, useLoaderData, useSearchParams } from 'react-router';
 import { CharacterList } from '../components/CharacterList';
-import { getCharacters } from '../api/characters';
+
 import './CatalogPage.css';
-import { Pagination } from '../components/Pagination';
-import { SearchForm } from '../components/SearchForm';
-
-export async function catalogLoader({ request }: LoaderFunctionArgs) {
-  const url = new URL(request.url);
-  const page = Number(url.searchParams.get('page'));
-  if (!Number.isInteger(page) || page <= 0) {
-    url.searchParams.set('page', '1');
-    return redirect(url.pathname + url.search);
-  }
-  const search = url.searchParams.get('search') ?? '';
-
-  const result = await getCharacters(page, search, request.signal);
-  if (result.status === 'out-of-range') {
-    url.searchParams.set('page', String(result.totalPages));
-
-    return redirect(url.pathname + url.search);
-  }
-  if (result.status === 'empty' && page > 1) {
-    url.searchParams.set('page', '1');
-    return redirect(url.pathname + url.search);
-  }
-  return result;
-}
+import { Pagination } from '../components/Pagination/Pagination';
+import { SearchForm } from '../components/SearchForm/SearchForm';
+import { LoadingSpinner } from '../components/LoadingSpinner/LoadingSpinner';
+import type { catalogLoader } from '../loaders/catalogLoader';
+import { useCatalogNavigation } from '../hooks/useCatalogNavigation';
 
 export default function CatalogPage() {
   const data = useLoaderData<typeof catalogLoader>();
   const [searchParams] = useSearchParams();
   const currentPage = Number(searchParams.get('page'));
-  const isDetailsOpen = useMatch('/character/:id') !== null;
-
+  const { isCatalogLoading, isDetailsLoading, showDetailsPanel } = useCatalogNavigation();
   return (
     <section className="catalog-page">
       <h1 className="catalog-title">Character Catalog</h1>
 
       <SearchForm />
 
-      <div className={`catalog-layout ${isDetailsOpen ? 'with-details' : ''}`}>
+      <div className={`catalog-layout ${showDetailsPanel ? 'with-details' : ''}`}>
         <div className="catalog-list-panel">
+          {isCatalogLoading && <LoadingSpinner message="Loading characters..." />}
           {data.status === 'success' && (
             <>
               <CharacterList characters={data.data.results} />
@@ -58,9 +32,9 @@ export default function CatalogPage() {
           {data.status === 'empty' && <p className="catalog-message">No characters found.</p>}
         </div>
 
-        {isDetailsOpen && (
+        {showDetailsPanel && (
           <div className="catalog-details-panel">
-            <Outlet />
+            {isDetailsLoading ? <LoadingSpinner message="Loading details..." /> : <Outlet />}
           </div>
         )}
       </div>
