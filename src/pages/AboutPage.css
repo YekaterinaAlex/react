@@ -1,0 +1,65 @@
+.about-page {
+  width: 100%;
+  max-width: 720px;
+  margin: 40px auto;
+  padding: 32px;
+  box-sizing: border-box;
+  background-color: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 6%);
+}
+
+.about-page h1 {
+  margin: 0 0 24px;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.about-page h2 {
+  margin: 24px 0 12px;
+  font-size: 22px;
+  color: #374151;
+}
+
+.about-page p {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #4b5563;
+}
+
+.about-page a {
+  color: #2563eb;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.about-page a:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.about-page a:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@media (max-width: 600px) {
+  .about-page {
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .about-page h1 {
+    font-size: 26px;
+  }
+
+  .about-page h2 {
+    font-size: 20px;
+  }
+}
