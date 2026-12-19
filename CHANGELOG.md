@@ -259,3 +259,11 @@
 - **Decision & justification:** Fallback shows the catalog heading as well as the spinner — chosen in code.
 - **Concepts explained:** `<output>` has the implicit `status` role; `import type` keeps the loader out of the page's runtime imports.
 - **TODO:** `characterLoader` still lives in `CharacterDetails.tsx` (inconsistent with the revised placement); folder typo `Pgination/`; hook file has no JSX (`.ts`); `CatalogFallback` duplicates the heading and imports page CSS from `components/`; `'/character/:id'` in 3 places; stage moves with `git add -A` so git records renames. Feature 4 complete once committed.
+
+## 2026-12-19 — Testing strategy (in progress)
+
+- **Did:** Started the unit-testing strategy decision. No tests written yet.
+- **Options considered:** How routes are rendered in tests: full `<App />` vs `createMemoryRouter` per test vs `createRoutesStub`; what is tested at which level (loaders as plain functions, pure helpers, components with RTL); network mocking: mock `fetch` vs mock the `src/api/` module; test file location: co-located vs a separate directory. Criteria: per-test start URL, isolating one route, setup cost, how much real code each test exercises (coverage), readability. Reading: `docs/README.md` (Vitest / RTL), React Router `createMemoryRouter`, `createRoutesStub`.
+- **Decision & justification:** Balanced, multi-level strategy — "I want to detect different types of bugs at different testing levels." Mock `fetch` — "I want to test the actual API logic without making real network requests." Separate test directory — "I find it easier to organize and maintain tests in a dedicated directory." Route-rendering approach (a/b/c) not chosen yet.
+- **Concepts explained:** —
+- **TODO:** Fill in which code is tested at which level; pick the route-rendering approach; confirm the test directory is matched by Vitest's `include` (`src/**/*.{test,spec}.{ts,tsx}`).
