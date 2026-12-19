@@ -1,10 +1,10 @@
 import { createBrowserRouter } from 'react-router';
 
 import RootLayout from '../layouts/RootLayout';
-import CatalogPage from '../pages/CatalogPage';
+import CatalogPage from '../pages/Catalog/CatalogPage';
 import { catalogLoader } from '../loaders/catalogLoader';
-import AboutPage from '../pages/AboutPage';
-import NotFoundPage from '../pages/NotFoundPage';
+import AboutPage from '../pages/About/AboutPage';
+import NotFoundPage from '../pages/NotFound/NotFoundPage';
 import CharacterDetails, {
   CharacterDetailsErrorBoundary,
 } from '../components/CharacterDetails/CharacterDetails';

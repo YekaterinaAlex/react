@@ -1,5 +1,5 @@
 import { LoadingSpinner } from './LoadingSpinner/LoadingSpinner';
-import '../pages/CatalogPage.css';
+import '../pages/Catalog/CatalogPage.css';
 
 export function CatalogFallback() {
   return (

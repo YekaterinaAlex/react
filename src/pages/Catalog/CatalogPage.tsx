@@ -1,12 +1,12 @@
 import { Outlet, useLoaderData, useSearchParams } from 'react-router';
-import { CharacterList } from '../components/CharacterList';
+import { CharacterList } from '../../components/CharacterList';
 
 import './CatalogPage.css';
-import { Pagination } from '../components/Pagination/Pagination';
-import { SearchForm } from '../components/SearchForm/SearchForm';
-import { LoadingSpinner } from '../components/LoadingSpinner/LoadingSpinner';
-import type { catalogLoader } from '../loaders/catalogLoader';
-import { useCatalogNavigation } from '../hooks/useCatalogNavigation';
+import { Pagination } from '../../components/Pagination/Pagination';
+import { SearchForm } from '../../components/SearchForm/SearchForm';
+import { LoadingSpinner } from '../../components/LoadingSpinner/LoadingSpinner';
+import type { catalogLoader } from '../../loaders/catalogLoader';
+import { useCatalogNavigation } from '../../hooks/useCatalogNavigation';
 
 export default function CatalogPage() {
   const data = useLoaderData<typeof catalogLoader>();

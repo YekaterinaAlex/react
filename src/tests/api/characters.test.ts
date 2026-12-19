@@ -1,4 +1,4 @@
-import type { Character, CharactersResponse } from '../../types/character';
+import type { Character, CharactersResponse } from '../../types/Character';
 
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { getCharacterById, getCharacters } from '../../api/characters';
