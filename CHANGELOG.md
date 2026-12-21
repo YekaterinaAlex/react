@@ -262,8 +262,24 @@
 
 ## 2026-12-19 — Testing strategy (in progress)
 
-- **Did:** Started the unit-testing strategy decision. No tests written yet.
+- **Did:** Started the unit-testing strategy decision. Student wrote the first level: API layer and both loaders tested as plain functions with a stubbed `fetch` (34 tests, `src/tests/`); moved `characterLoader` to `src/loaders/`, renamed `Pagination/`, hook to `.ts`; moved pages into per-page folders (fixed imports, letter case, format). Then RTL tests for `LoadingSpinner`, `AboutPage`, `NotFoundPage` (in `MemoryRouter`) — 43 tests, coverage 79.12% lines (threshold 80%; `Pagination` and `CharacterDetails` still at 0%).
 - **Options considered:** How routes are rendered in tests: full `<App />` vs `createMemoryRouter` per test vs `createRoutesStub`; what is tested at which level (loaders as plain functions, pure helpers, components with RTL); network mocking: mock `fetch` vs mock the `src/api/` module; test file location: co-located vs a separate directory. Criteria: per-test start URL, isolating one route, setup cost, how much real code each test exercises (coverage), readability. Reading: `docs/README.md` (Vitest / RTL), React Router `createMemoryRouter`, `createRoutesStub`.
 - **Decision & justification:** Balanced, multi-level strategy — "I want to detect different types of bugs at different testing levels." Mock `fetch` — "I want to test the actual API logic without making real network requests." Separate test directory — "I find it easier to organize and maintain tests in a dedicated directory." Route-rendering approach (a/b/c) not chosen yet.
 - **Concepts explained:** —
 - **TODO:** Fill in which code is tested at which level; pick the route-rendering approach; confirm the test directory is matched by Vitest's `include` (`src/**/*.{test,spec}.{ts,tsx}`).
+
+## 2026-12-20 — E2E network: real API
+
+- **Did:** Chose how E2E specs talk to the network. Student wrote `e2e/pagination.spec.ts` (next → page 2 → previous, asserts URL, "Page X of", Previous hidden on page 1, first card changes) — passes against the build.
+- **Options considered:** Real Rick & Morty API vs mocked network in Playwright (`page.route` fixtures). Criteria: what each test proves (whole stack vs UI alone), flakiness (network, rate limits, data changes), determinism of assertions, setup cost. Reading: Playwright docs — Intro, Locators, Mock APIs (via `docs/README.md`). Spec structure: inline, confirmed (see 2026-12-14).
+- **Decision & justification:** Real API, inline specs — "simplicity of tests and verifying the real interaction with the API."
+- **Concepts explained:** With a live API, assertions should depend on stable facts (URL, roles, headings, "Page X of Y" shape, a known character such as id 1) rather than exact counts or list order; `retries` in `playwright.config.ts` only applies in CI.
+- **TODO:** E2E scope — which journeys and one user-visible assertion each; student writes the specs in `e2e/`.
+
+## 2026-12-21 — E2E network revised: hybrid (supersedes 2026-12-20)
+
+- **Did:** Revised the E2E network decision after real-API runs failed for network reasons. Student wrote four journey specs (pagination, details open/close, search, 404 + home link), all still against the real API; `e2e/mockApi.ts` created empty. Run on 2026-12-21: 4 passed, `search.spec.ts` failed on `Failed to fetch` — the app showed React Router's default "Unexpected Application Error!" screen (no catalog/root error UI).
+- **Options considered:** Real API only (previous choice) vs mocked network only (`page.route` fixtures) vs hybrid — mocked journeys plus a separate real-API smoke test. Criteria: determinism (does a failure mean the app is broken?), what each test proves (UI behaviour vs integration with the external API), fixture maintenance cost, keeping the specs readable inline. Reading: Playwright docs — Mock APIs, `page.route` / `route.fulfill`, test tags / `--grep`.
+- **Decision & justification:** Hybrid API testing, inline specs — "Repeated network failures caused E2E tests to fail independently of application functionality. Mocked API responses provide deterministic user-journey testing, while a separate real API smoke test preserves external integration verification."
+- **Concepts explained:** `page.route` intercepts the browser's requests, including cross-origin ones to the API host; the glob decides which requests are caught (list vs detail); `route.fulfill` must reproduce the API's real contract, including 404 for empty search and the out-of-range double request; an unmatched request still goes to the real network.
+- **TODO:** Decide where fixtures live and how they are typed; how the smoke test is separated (own file, tag, or project); which journeys are mocked (E2E scope table still owed); update `pagination.spec.ts` to the chosen approach.
