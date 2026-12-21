@@ -283,3 +283,11 @@
 - **Decision & justification:** Hybrid API testing, inline specs — "Repeated network failures caused E2E tests to fail independently of application functionality. Mocked API responses provide deterministic user-journey testing, while a separate real API smoke test preserves external integration verification."
 - **Concepts explained:** `page.route` intercepts the browser's requests, including cross-origin ones to the API host; the glob decides which requests are caught (list vs detail); `route.fulfill` must reproduce the API's real contract, including 404 for empty search and the out-of-range double request; an unmatched request still goes to the real network.
 - **TODO:** Decide where fixtures live and how they are typed; how the smoke test is separated (own file, tag, or project); which journeys are mocked (E2E scope table still owed); update `pagination.spec.ts` to the chosen approach.
+
+## 2026-12-21 — E2E mocks implemented
+
+- **Did:** Student wrote `e2e/mockApi.ts`: one `page.route` regex for list + detail; 4 typed fixture characters, page size 2, name filtering; reproduces the API contract (404 for empty search, 404 for out-of-range so the app's page-1 refetch works, 404 for unknown id). All four journey specs call it in `beforeEach`; `example.spec.ts` stays unmocked. Suite: 5 passed (2.3 s). `src/tests/components/Pagination.test.tsx` exists empty (lint fails).
+- **Options considered:** See 2026-12-21 hybrid entry — fixture location/typing, smoke-test separation (file / tag / project), per-test vs shared mock setup.
+- **Decision & justification:** Chosen in code, justification owed — fixtures inline in `e2e/mockApi.ts`, typed with `src/types/Character`; shared setup via `beforeEach`; smoke test = unmocked `example.spec.ts` (not labelled or separately runnable yet).
+- **Concepts explained:** `e2e/` is outside `tsconfig` `include`, and Playwright strips types without checking them, so the fixture's `Character` type is not enforced by `pnpm build`/CI; with controlled data, assertions can be exact.
+- **TODO:** Justify the three choices; label/separate the smoke test; tighten assertions to fixture values; remove the `requestfailed` debug listener; decide the catalog/root error UI; E2E scope table; route-rendering pick for unit tests; fill or remove `Pagination.test.tsx`.
