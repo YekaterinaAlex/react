@@ -291,3 +291,21 @@
 - **Decision & justification:** Chosen in code, justification owed — fixtures inline in `e2e/mockApi.ts`, typed with `src/types/Character`; shared setup via `beforeEach`; smoke test = unmocked `example.spec.ts` (not labelled or separately runnable yet).
 - **Concepts explained:** `e2e/` is outside `tsconfig` `include`, and Playwright strips types without checking them, so the fixture's `Character` type is not enforced by `pnpm build`/CI; with controlled data, assertions can be exact.
 - **TODO:** Justify the three choices; label/separate the smoke test; tighten assertions to fixture values; remove the `requestfailed` debug listener; decide the catalog/root error UI; E2E scope table; route-rendering pick for unit tests; fill or remove `Pagination.test.tsx`.
+
+## 2026-12-21 — Full project review
+
+- **Did:** Reviewed the whole project against `docs/TASK.md`. Since last entry the student added unit tests for `Pagination` (`MemoryRouter`) and `CharacterDetails` (`createMemoryRouter` with a stub loader) and `public/_redirects` for Netlify SPA fallback. Checks: lint clean, format clean, `tsc` clean, 45 unit tests pass, coverage 90.1% statements / 73.5% branches (thresholds met), 5 E2E pass.
+- **Options considered:** —
+- **Decision & justification:** Route rendering in unit tests — chosen in code (both `MemoryRouter` for link-only components and `createMemoryRouter` for components needing loader data), justification owed.
+- **Concepts explained:** Uncaught loader errors fall through to React Router's default error screen; an uncontrolled input's `defaultValue` applies only on mount, so it does not follow Back/Forward; image `alt` repeating a visible heading is read twice inside a link.
+- **TODO:** Catalog/root error UI (decision first); SearchForm Back/Forward sync and trimming; routing-level unit test (unknown URL → 404, detail beside list) — note `App.test.tsx` mocks the API module, not `fetch`, contrary to the testing decision; `CharacterDetailsErrorBoundary` untested; Pagination last-page case; duplicate image `alt`; stale `App.tsx` comment; `requestfailed` debug listener in `search.spec.ts`; tighten E2E assertions and label the smoke test; deploy URL not yet confirmed.
+
+### Decision points — status at 2026-12-21
+
+- Router choice — decided (React Router), justified.
+- Data vs declarative mode — decided (data), justified.
+- URL as source of truth — decided (hybrid `/character/:id?page&search`), justified.
+- Testing strategy — multi-level, mock `fetch`, separate directory: justified. Route-rendering approach: chosen in code, justification owed.
+- E2E scope — journeys implemented (pagination, details, search, 404); scope table with per-journey assertion not yet given by student: justification owed.
+- E2E structure — inline specs, justified; network hybrid, justified; fixture location, shared `beforeEach`, smoke-test choice: chosen in code, justification owed.
+- Catalog/root error handling — Unresolved (not student's call yet) — raised in review, not yet decided.
