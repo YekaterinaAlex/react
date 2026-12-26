@@ -1,1 +1,58 @@
 # Decision log — Mini-shop (Task 3)
+
+## 2026-12-22 — State library choice
+
+- **Did:** Chose the global state library. No code written yet.
+- **Options considered:** Redux Toolkit vs Zustand. Criteria: structure vs boilerplate, how each gives selective subscriptions (partial updates), immutability model, persistence middleware/tooling, how the store is tested and reset between tests. Noted that the choice pairs with the query library in Task 4 (Redux Toolkit → RTK Query, Zustand → TanStack Query). Reading: `docs/state-management.md` → _Theory_, _Questions to weigh_.
+- **Decision & justification:** Redux Toolkit — "because I want to learn how it works."
+- **Concepts explained:** —
+- **TODO:** Next decision: store shape / slices (products vs cart, cart item shape, derived values).
+
+## 2026-12-22 — Product data source
+
+- **Did:** Chose where product data comes from. No code written yet.
+- **Options considered:** FakeStore API vs a local `products.json` (both allowed by the task). Criteria: where the learning focus goes (fetching/loading/error states vs store logic), determinism for tests and E2E, Task 4 bringing in a query library for server data.
+- **Decision & justification:** Local JSON — "I want to focus on learning state management."
+- **Concepts explained:** —
+- **TODO:** With no network, the E2E question "stub the API vs hit it" largely goes away; revisit when planning E2E.
+
+## 2026-12-22 — Store shape: number of slices
+
+- **Did:** Chose the high-level store structure. No code written yet.
+- **Options considered:** One slice vs separate slices (e.g. products + cart). Criteria: server data vs client state, what actually changes at runtime, what selectors components need. Reading: `docs/state-management.md` → Redux Toolkit (`createSlice`, selectors).
+- **Decision & justification:** A single slice — "I want to keep the architecture simple while learning Redux Toolkit."
+- **Concepts explained:** —
+- **Contents (follow-up, same day):** One `shopSlice` holding both `products` and `cart` — "I want to keep the architecture simple while learning Redux Toolkit."
+- **TODO:** Still open, part of the same decision: cart item shape (`{ id, quantity }` vs product copy), what's derived vs stored (count, total). Student still owes an explanation of how `useSelector` gives partial updates.
+
+## 2026-12-22 — Review: product data, images, types
+
+- **Did:** Student added `src/data/product.json` (12 products), `public/images/*.png` (12 images), `src/types/Product.ts` (`Product`, `CartItem`), and an empty `src/store/shopSlice.ts`. Reviewed together; no code changed by the AI.
+- **Options considered:** —
+- **Decision & justification:** Cart item shape: `CartItem { productId, quantity }` (reference to product, not a copy) — "to avoid data duplication and keep localStorage smaller. Product information, including the price, comes from the product catalog."
+- **Concepts explained:** Review points raised: absolute `/images/...` paths vs Vite `base` when deploying to a sub-path; typing the JSON import against `Product[]`; float prices and how totals are displayed; image file sizes (~200 KB each); file/folder naming consistency.
+- **TODO:** Student's one-line reason for the `CartItem` shape; derived vs stored (count, total); `useSelector` explanation.
+
+## 2026-12-22 — Concept check: how `useSelector` gives partial updates
+
+- **Did:** Student explained selective subscriptions in their own words. No code written.
+- **Options considered:** —
+- **Decision & justification:** Student's explanation: "useSelector compares the previous and current selected values using strict equality (===) by default. When the cart changes, the products array keeps the same reference. Therefore, a component that only selects products does not re-render because of that store update."
+- **Concepts explained:** Immer structural sharing (untouched parts of state keep their references); the pitfall of selectors that return a new array/object on every call (re-render on every store update); `createSelector` (memoized selectors) as the tool for derived arrays/objects.
+- **TODO:** Derived vs stored decision (item count, total, cart rows joined with products); then the `ShopState` type.
+
+## 2026-12-25 — Derived vs stored cart values
+
+- **Did:** Decided where the item count, total price and cart rows come from. No code written yet.
+- **Options considered:** Store them in state vs derive them all with selectors vs a mix. Criteria: which actions would have to keep stored values in sync, what gets saved to `localStorage`, cost of recalculating, which values are plain numbers and which are new arrays. Reading: "Choosing the State Structure" (react.dev) and React Redux Hooks, both linked in `docs/state-management.md`.
+- **Decision & justification:** Derive all three using selectors — "to avoid data duplication."
+- **Concepts explained:** —
+- **TODO:** Write `ShopState` and the initial state in `src/store/shopSlice.ts` (the empty file mentioned on 2026-12-22 is not in the repo, so it needs to be recreated). Then decide reducer behavior: adding an existing product, quantity reaching 0 or invalid, action payloads.
+
+## 2026-12-25 — Shop slice: state, initial state, reducers
+
+- **Did:** Student wrote `src/store/shopSlice.ts` (typed initial state plus `addToCart`, `removeFromCart`, `increaseQuantity`, `decreaseQuantity`) and added `ShopState` to `src/types/Product.ts`. Reviewed together; no code changed by the AI. Type check and lint pass; `pnpm format` reports `shopSlice.ts`.
+- **Options considered:** Open questions given before the reducers: adding a product already in the cart, quantity reaching 0 or invalid, smallest payload per action. Reading: Redux Essentials (`createSlice`).
+- **Decision & justification:** As implemented by the student: adding an existing product increases its quantity by 1; decreasing from 1 removes the item; quantity changes in steps of 1; every action's payload is the product id. Unresolved — reasons asked for in review, awaiting the student's answer.
+- **Concepts explained:** —
+- **TODO:** Student's reasons for the behavior above; explain why mutation-style code is safe in `createSlice`; overlap between `addToCart` and `increaseQuantity`; ids missing from the catalog; run the formatter. Then selectors.
