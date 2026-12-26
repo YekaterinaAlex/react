@@ -40,3 +40,19 @@
 - **Decision & justification:** Student's explanation: "useSelector compares the previous and current selected values using strict equality (===) by default. When the cart changes, the products array keeps the same reference. Therefore, a component that only selects products does not re-render because of that store update."
 - **Concepts explained:** Immer structural sharing (untouched parts of state keep their references); the pitfall of selectors that return a new array/object on every call (re-render on every store update); `createSelector` (memoized selectors) as the tool for derived arrays/objects.
 - **TODO:** Derived vs stored decision (item count, total, cart rows joined with products); then the `ShopState` type.
+
+## 2026-12-25 — Derived vs stored cart values
+
+- **Did:** Decided where the item count, total price and cart rows come from. No code written yet.
+- **Options considered:** Store them in state vs derive them all with selectors vs a mix. Criteria: which actions would have to keep stored values in sync, what gets saved to `localStorage`, cost of recalculating, which values are plain numbers and which are new arrays. Reading: "Choosing the State Structure" (react.dev) and React Redux Hooks, both linked in `docs/state-management.md`.
+- **Decision & justification:** Derive all three using selectors — "to avoid data duplication."
+- **Concepts explained:** —
+- **TODO:** Write `ShopState` and the initial state in `src/store/shopSlice.ts` (the empty file mentioned on 2026-12-22 is not in the repo, so it needs to be recreated). Then decide reducer behavior: adding an existing product, quantity reaching 0 or invalid, action payloads.
+
+## 2026-12-25 — Shop slice: state, initial state, reducers
+
+- **Did:** Student wrote `src/store/shopSlice.ts` (typed initial state plus `addToCart`, `removeFromCart`, `increaseQuantity`, `decreaseQuantity`) and added `ShopState` to `src/types/Product.ts`. Reviewed together; no code changed by the AI. Type check and lint pass; `pnpm format` reports `shopSlice.ts`.
+- **Options considered:** Open questions given before the reducers: adding a product already in the cart, quantity reaching 0 or invalid, smallest payload per action. Reading: Redux Essentials (`createSlice`).
+- **Decision & justification:** As implemented by the student: adding an existing product increases its quantity by 1; decreasing from 1 removes the item; quantity changes in steps of 1; every action's payload is the product id. Unresolved — reasons asked for in review, awaiting the student's answer.
+- **Concepts explained:** —
+- **TODO:** Student's reasons for the behavior above; explain why mutation-style code is safe in `createSlice`; overlap between `addToCart` and `increaseQuantity`; ids missing from the catalog; run the formatter. Then selectors.
