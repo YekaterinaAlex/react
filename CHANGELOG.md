@@ -72,3 +72,11 @@
 - **Decision & justification:** As implemented by the student: components read the store directly through narrow selectors; prices are rounded only at display (`toFixed(2)`). Declined by student — chosen in code, but no reasons given. Justification still owed, also for the 2026-12-25 reducer and selector behavior (asked in two reviews, not answered yet).
 - **Concepts explained:** Why file name case in imports matters on Linux but not on macOS by default.
 - **TODO:** Fix the `ProductList.css` / `productList.css` mismatch, the formatting and the smoke tests; check which cart items re-render when one quantity changes; settle ids missing from the catalog. Next decision: router.
+
+## 2026-12-27 — Cart persistence approach
+
+- **Did:** Chose how the cart is saved to `localStorage`.
+- **Options considered:** Persistence middleware or a store subscription vs a custom hook syncing to `localStorage`. Criteria: where the sync logic lives, rehydration on load, testability. Reading: `docs/state-management.md` (Redux Toolkit).
+- **Decision & justification:** `store.subscribe()` — "because it keeps storage logic independent of React components and synchronizes localStorage with the Redux cart state."
+- **Concepts explained:** —
+- **TODO:** Decide how the saved cart is loaded and validated on startup (including ids missing from the catalog), and how tests start with a clean store. Router decision still open.

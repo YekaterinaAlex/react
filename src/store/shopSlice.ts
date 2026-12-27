@@ -2,7 +2,7 @@ import type { ShopState } from '../types/Product';
 import products from '../data/product.json';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-const initialState: ShopState = {
+export const initialState: ShopState = {
   products,
   cart: [],
 };
