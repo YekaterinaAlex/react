@@ -18,6 +18,12 @@
   font-size: 26px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .header-cart {
   padding: 10px 20px;
   background: var(--image-bg, #faf5ef);

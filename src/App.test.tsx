@@ -3,6 +3,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
 import { App } from './App';
 import shopReducer from './store/shopSlice';
+import { ThemeProvider } from './context/ThemeProvider';
 
 describe('App', () => {
   it('renders the shop heading', () => {
@@ -14,7 +15,9 @@ describe('App', () => {
 
     render(
       <Provider store={testStore}>
-        <App />
+        <ThemeProvider>
+          <App />
+        </ThemeProvider>
       </Provider>,
     );
 

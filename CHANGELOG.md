@@ -80,3 +80,19 @@
 - **Decision & justification:** `store.subscribe()` — "because it keeps storage logic independent of React components and synchronizes localStorage with the Redux cart state."
 - **Concepts explained:** —
 - **TODO:** Decide how the saved cart is loaded and validated on startup (including ids missing from the catalog), and how tests start with a clean store. Router decision still open.
+
+## 2026-12-27 — Context vs store: theme and cart
+
+- **Did:** Chose where the theme and the cart live. This is also the written rationale for Feature 6.
+- **Options considered:** Context vs store for each. Criteria: how often the value changes, how many components read it, and that Context has no selective subscription. Reading: `docs/context-api.md` → _Understanding Context API_.
+- **Decision & justification:** Theme in Context, cart in Redux Toolkit — "I chose Context API for the theme because it is a shared UI preference that changes infrequently. I use Redux Toolkit for the cart because it requires frequent updates and selective subscriptions."
+- **Concepts explained:** —
+- **TODO:** Student to explain what would re-render if the cart lived in a Context value. Theme details still to decide: initial theme, whether it is saved, context value shape. Router decision still open.
+
+## 2026-12-27 — Theme: provider, switch, dark colors
+
+- **Did:** Student wrote `ThemeContext`, `ThemeProvider`, `useTheme` and `ThemeToggle` (in the header), defined light and dark CSS variables in `App.css`, and updated `App.test.tsx`. Reviewed together; no code changed by the AI.
+- **Options considered:** Switch label: current theme vs what the click does. Initial theme: always light vs system setting vs saved choice. Criteria: user expectations, amount of code, how to test it.
+- **Decision & justification:** As implemented by the student: a constant "Dark mode" label with `aria-pressed`; the app always starts light. Unresolved — reasons for the switch label and the initial theme asked for in review, awaiting the student's answer.
+- **Concepts explained:** Text contrast (WCAG AA 4.5:1) and why fixed colors break when the theme changes.
+- **TODO:** Fix the quantity button hover color in dark mode; confirm the initial and reload theme; validate the loaded cart (ids missing from the catalog, duplicates); update the E2E heading. Router decision still open.
