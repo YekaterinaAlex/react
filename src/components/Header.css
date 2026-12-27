@@ -5,11 +5,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   padding: 20px 32px;
-  background: var(--card-bg, #ffffff);
-  color: var(--text-color, #44352e);
-  border-bottom: 1px solid var(--border-color, #eaded5);
+  background: var(--card-bg);
+  color: var(--text-color);
+  border-bottom: 1px solid var(--border-color);
   box-shadow: 0 2px 12px rgb(0 0 0 / 5%);
 }
 
@@ -18,15 +19,55 @@
   font-size: 26px;
 }
 
+.header-nav,
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
+.header-nav a,
 .header-cart {
-  padding: 10px 20px;
-  background: var(--image-bg, #faf5ef);
+  padding: 10px 18px;
+  color: var(--text-color);
+  background: var(--image-bg);
+  border: 1px solid transparent;
   border-radius: 24px;
   font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.header-nav a:hover,
+.header-cart:hover {
+  background: var(--border-color);
+}
+
+.header-nav a.active,
+.header-cart.active {
+  color: #ffffff;
+  background: #a65c4b;
+}
+
+.header a:focus-visible {
+  outline: 3px solid #d99885;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .header {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+  }
+
+  .header-nav a,
+  .header-cart {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
 }

@@ -96,3 +96,19 @@
 - **Decision & justification:** As implemented by the student: a constant "Dark mode" label with `aria-pressed`; the app always starts light. Unresolved — reasons for the switch label and the initial theme asked for in review, awaiting the student's answer.
 - **Concepts explained:** Text contrast (WCAG AA 4.5:1) and why fixed colors break when the theme changes.
 - **TODO:** Fix the quantity button hover color in dark mode; confirm the initial and reload theme; validate the loaded cart (ids missing from the catalog, duplicates); update the E2E heading. Router decision still open.
+
+## 2026-12-27 — Routes: Shop and Cart
+
+- **Did:** Chose the app's pages. No routing code written yet.
+- **Options considered:** React Router vs TanStack Router vs no router. Criteria: what "persists across navigation" requires, setup cost, what the student already knows, which pages exist, where the cart must sit to stay visible. Reading: `docs/router.md`.
+- **Decision & justification:** Separate Shop and Cart routes — "to provide clear navigation while keeping the cart state and its summary available across the application."
+- **Concepts explained:** —
+- **TODO:** Student still to name the router library. Decide where the cart summary sits so it shows on both routes, and the deployment target (affects the base path and reloading `/cart`). Theme switch lost its accessible name when its text was removed; quantity button hover color in dark mode still open.
+
+## 2026-12-27 — Router setup and shared layout
+
+- **Did:** Student installed `react-router`, added `BrowserRouter` in `main.tsx` and routes for `/` and `/cart` in `App.tsx`, kept `Header` outside the routes with `NavLink`s and the item count and total, and used `MemoryRouter` in the unit test. Reviewed together; no code changed by the AI. Type check, lint and the unit test pass; `pnpm format` reports `App.test.tsx` and `main.tsx`.
+- **Options considered:** React Router vs TanStack Router vs no router (criteria and reading in the routes entry above). Where the summary sits so it shows on both routes.
+- **Decision & justification:** React Router, with the summary in the header. Declined by student — chosen in code, but no reason given for the library after being asked. Justification still owed.
+- **Concepts explained:** A layout outside `Routes` stays mounted while the matched route is swapped.
+- **TODO:** Accessible name for the theme switch; a route for unknown URLs; deployment target (base path, reloading `/cart`); quantity button hover color in dark mode; loaded cart validation; E2E heading. Next decision: testing strategy.

@@ -32,27 +32,3 @@ body {
   color: var(--text-color, #44352e);
   font-family: Arial, sans-serif;
 }
-
-.shop-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  align-items: start;
-  gap: 24px;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 32px;
-}
-
-.shop-layout > .product-list {
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-}
-
-@media (max-width: 900px) {
-  .shop-layout {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 16px;
-  }
-}

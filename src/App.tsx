@@ -2,6 +2,7 @@ import { Cart } from './components/Cart';
 import { Header } from './components/Header';
 import { ProductList } from './components/ProductList';
 import './App.css';
+import { Route, Routes } from 'react-router';
 
 /**
  * Placeholder starting point.
@@ -15,9 +16,11 @@ export function App() {
   return (
     <>
       <Header />
-      <main className="shop-layout">
-        <ProductList />
-        <Cart />
+      <main>
+        <Routes>
+          <Route path="/" element={<ProductList />} />
+          <Route path="/cart" element={<Cart />} />
+        </Routes>
       </main>
     </>
   );

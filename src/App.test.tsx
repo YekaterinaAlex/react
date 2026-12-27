@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { App } from './App';
 import shopReducer from './store/shopSlice';
 import { ThemeProvider } from './context/ThemeProvider';
+import { MemoryRouter } from 'react-router';
 
 describe('App', () => {
   it('renders the shop heading', () => {
@@ -16,7 +17,9 @@ describe('App', () => {
     render(
       <Provider store={testStore}>
         <ThemeProvider>
-          <App />
+          <MemoryRouter initialEntries={['/cart']}>
+            <App />
+          </MemoryRouter>
         </ThemeProvider>
       </Provider>,
     );

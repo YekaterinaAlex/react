@@ -12,7 +12,6 @@ export function ThemeToggle() {
       aria-pressed={theme === 'dark'}
     >
       <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
-      Dark mode
     </button>
   );
 }

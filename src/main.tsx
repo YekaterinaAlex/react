@@ -18,6 +18,7 @@ import { App } from './App.tsx';
 import { Provider } from 'react-redux';
 import { store } from './store/store.ts';
 import { ThemeProvider } from './context/ThemeProvider.tsx';
+import { BrowserRouter } from 'react-router';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
@@ -28,7 +29,9 @@ createRoot(rootElement).render(
   <StrictMode>
     <Provider store={store}>
       <ThemeProvider>
-        <App />
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
       </ThemeProvider>
     </Provider>
   </StrictMode>,
