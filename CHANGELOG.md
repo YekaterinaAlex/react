@@ -56,3 +56,19 @@
 - **Decision & justification:** As implemented by the student: adding an existing product increases its quantity by 1; decreasing from 1 removes the item; quantity changes in steps of 1; every action's payload is the product id. Unresolved — reasons asked for in review, awaiting the student's answer.
 - **Concepts explained:** —
 - **TODO:** Student's reasons for the behavior above; explain why mutation-style code is safe in `createSlice`; overlap between `addToCart` and `increaseQuantity`; ids missing from the catalog; run the formatter. Then selectors.
+
+## 2026-12-25 — Selectors, store, typed hooks, Provider
+
+- **Did:** Student wrote `src/store/selectors.ts` (products, cart, total quantity, total price, memoized cart rows), `src/store/store.ts`, `src/store/hooks.ts`, and wrapped `<App />` in `Provider`. Reviewed together; no code changed by the AI. Type check, lint, format and the smoke test pass.
+- **Options considered:** Asked beforehand whether the count for 2 bears and 1 fox should be 2 or 3; asked where ids missing from the catalog should be handled (reducer, selectors or neither).
+- **Decision & justification:** As implemented by the student: the count is the sum of quantities; price and rows skip ids missing from the catalog; only cart rows use `createSelector`. Unresolved — reasons asked for in review, awaiting the student's answer.
+- **Concepts explained:** —
+- **TODO:** Total quantity still counts ids that price and rows skip. Still owed: reasons for the reducer behavior and `addToCart`/`increaseQuantity` overlap, and why mutation-style code is safe in `createSlice`. Next: component plan, then the router decision.
+
+## 2026-12-27 — UI: header, product list, cart, summary
+
+- **Did:** Student wrote `Header`, `ProductList`, `ProductCard`, `Cart`, `CartItem`, `CartSummary` with their CSS and composed them in `App.tsx`. Reviewed together; no code changed by the AI. Type check and lint pass. `pnpm format` reports `CartItem.tsx`, and the smoke test in `src/App.test.tsx` fails because it renders `<App />` without a `Provider`.
+- **Options considered:** Asked for a component sketch first: which selector or action each component uses, and which should not re-render when an item is added.
+- **Decision & justification:** As implemented by the student: components read the store directly through narrow selectors; prices are rounded only at display (`toFixed(2)`). Declined by student — chosen in code, but no reasons given. Justification still owed, also for the 2026-12-25 reducer and selector behavior (asked in two reviews, not answered yet).
+- **Concepts explained:** Why file name case in imports matters on Linux but not on macOS by default.
+- **TODO:** Fix the `ProductList.css` / `productList.css` mismatch, the formatting and the smoke tests; check which cart items re-render when one quantity changes; settle ids missing from the catalog. Next decision: router.

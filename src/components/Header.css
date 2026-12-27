@@ -1,0 +1,26 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 32px;
+  background: var(--card-bg, #ffffff);
+  color: var(--text-color, #44352e);
+  border-bottom: 1px solid var(--border-color, #eaded5);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 5%);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.header-cart {
+  padding: 10px 20px;
+  background: var(--image-bg, #faf5ef);
+  border-radius: 24px;
+  font-weight: 600;
+}
