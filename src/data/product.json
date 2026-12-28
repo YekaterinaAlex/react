@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "title": "Teddy Bear",
+    "price": 19.99,
+    "description": "A soft and cuddly brown teddy bear with a friendly smile, perfect for hugs and gifts.",
+    "category": "Teddy Bears",
+    "image": "/images/teddy-bear.png"
+  },
+  {
+    "id": 2,
+    "title": "Fluffy Bunny",
+    "price": 16.99,
+    "description": "A cute cream bunny with long floppy ears and soft pink details.",
+    "category": "Animals",
+    "image": "/images/bunny.png"
+  },
+  {
+    "id": 3,
+    "title": "Elephant Plush",
+    "price": 18.99,
+    "description": "A lovable gray elephant plush with large ears and a soft curved trunk.",
+    "category": "Animals",
+    "image": "/images/elephant.png"
+  },
+  {
+    "id": 4,
+    "title": "Panda Plush",
+    "price": 17.99,
+    "description": "A cuddly black and white panda plush with a soft round body.",
+    "category": "Animals",
+    "image": "/images/panda.png"
+  },
+  {
+    "id": 5,
+    "title": "Lion Plush",
+    "price": 21.99,
+    "description": "A cheerful golden lion plush with a fluffy brown mane and friendly face.",
+    "category": "Animals",
+    "image": "/images/lion.png"
+  },
+  {
+    "id": 6,
+    "title": "Rainbow Unicorn",
+    "price": 24.99,
+    "description": "A magical white unicorn plush with a colorful rainbow mane and golden horn.",
+    "category": "Fantasy",
+    "image": "/images/unicorn.png"
+  },
+  {
+    "id": 7,
+    "title": "Dinosaur Plush",
+    "price": 20.99,
+    "description": "A friendly green dinosaur plush with soft spikes and a playful expression.",
+    "category": "Animals",
+    "image": "/images/dinosaur.png"
+  },
+  {
+    "id": 8,
+    "title": "Penguin Plush",
+    "price": 15.99,
+    "description": "A cute black and white penguin plush with bright orange feet.",
+    "category": "Animals",
+    "image": "/images/penguin.png"
+  },
+  {
+    "id": 9,
+    "title": "Fox Plush",
+    "price": 18.49,
+    "description": "A charming orange fox plush with a fluffy tail and soft white chest.",
+    "category": "Animals",
+    "image": "/images/fox.png"
+  },
+  {
+    "id": 10,
+    "title": "Koala Plush",
+    "price": 18.99,
+    "description": "A cozy gray koala plush with fluffy ears and a cute black nose.",
+    "category": "Animals",
+    "image": "/images/koala.png"
+  },
+  {
+    "id": 11,
+    "title": "Blue Whale Plush",
+    "price": 22.99,
+    "description": "A soft blue whale plush with a rounded body, tiny fins, and a friendly look.",
+    "category": "Sea Animals",
+    "image": "/images/whale.png"
+  },
+  {
+    "id": 12,
+    "title": "Owl Plush",
+    "price": 17.49,
+    "description": "An adorable brown owl plush with big round eyes and a cream-colored belly.",
+    "category": "Birds",
+    "image": "/images/owl.png"
+  }
+]

@@ -1,11 +1,29 @@
 import { render, screen } from '@testing-library/react';
+import { configureStore } from '@reduxjs/toolkit';
+import { Provider } from 'react-redux';
 import { App } from './App';
+import shopReducer from './store/shopSlice';
+import { ThemeProvider } from './context/ThemeProvider';
+import { MemoryRouter } from 'react-router';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see docs/TASK.md, Feature 8).
 describe('App', () => {
-  it('renders the starting heading', () => {
-    render(<App />);
-    expect(screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
+  it('renders the shop heading', () => {
+    const testStore = configureStore({
+      reducer: {
+        shop: shopReducer,
+      },
+    });
+
+    render(
+      <Provider store={testStore}>
+        <ThemeProvider>
+          <MemoryRouter initialEntries={['/cart']}>
+            <App />
+          </MemoryRouter>
+        </ThemeProvider>
+      </Provider>,
+    );
+
+    expect(screen.getByRole('heading', { name: /toy store/iu })).toBeInTheDocument();
   });
 });

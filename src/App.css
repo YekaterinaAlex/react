@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light;
+
+  --page-bg: #faf6f1;
+  --card-bg: #ffffff;
+  --image-bg: #faf5ef;
+  --text-color: #44352e;
+  --muted-text: #82746b;
+  --border-color: #eaded5;
+  --danger-color: #a65c4b;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --page-bg: #191619;
+  --card-bg: #272227;
+  --image-bg: #332c32;
+  --text-color: #f5e8dd;
+  --muted-text: #c4b5ad;
+  --border-color: #4b4148;
+  --danger-color: #f0a694;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg, #faf6f1);
+  color: var(--text-color, #44352e);
+  font-family: Arial, sans-serif;
+}
