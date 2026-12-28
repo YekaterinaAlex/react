@@ -9,9 +9,10 @@ export function ThemeToggle() {
       type="button"
       className="theme-toggle"
       onClick={toggleTheme}
+      aria-label="Dark mode"
       aria-pressed={theme === 'dark'}
     >
-      <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
+      {theme === 'dark' ? '☀️' : '🌙'}
     </button>
   );
 }

@@ -112,3 +112,19 @@
 - **Decision & justification:** React Router, with the summary in the header. Declined by student — chosen in code, but no reason given for the library after being asked. Justification still owed.
 - **Concepts explained:** A layout outside `Routes` stays mounted while the matched route is swapped.
 - **TODO:** Accessible name for the theme switch; a route for unknown URLs; deployment target (base path, reloading `/cart`); quantity button hover color in dark mode; loaded cart validation; E2E heading. Next decision: testing strategy.
+
+## 2026-12-27 — Unit tests: store and components
+
+- **Did:** Student wrote unit tests for the reducers, selectors, `ProductCard` and `Cart` (22 tests, all passing). Reviewed together; no test code written by the AI. Type check, lint and format pass; reported statement coverage is 92.13%.
+- **Options considered:** Asked which parts to test directly and which through components (reducers, selectors, `cartStorage`, theme). Criteria: which bugs each test would catch, whether it survives a refactor. Reading: `docs/README.md` → Vitest / RTL links.
+- **Decision & justification:** As implemented by the student: reducers and selectors tested directly, UI through components with a real store created per test. Declined by student — chosen in code, but the testing plan and reasons asked for were not given. Justification still owed.
+- **Concepts explained:** Coverage only counts files that the tests load, so an untested file can be missing from the report.
+- **TODO:** Tests for the theme context (required by the task), `cartStorage` and routes; total quantity for ids missing from the catalog; theme switch accessible name; quantity button hover color in dark mode; unknown URLs; deployment target. Next decision: E2E scope and structure.
+
+## 2026-12-27 — E2E tests: cart journeys
+
+- **Did:** Student wrote `e2e/cart.spec.ts` (add to cart and keep it across navigation; change quantity down to an empty cart) and updated the heading in `e2e/example.spec.ts`. Reviewed together; no test code written by the AI. All 3 E2E tests pass against the built app; 22 unit tests, type check, lint and format pass.
+- **Options considered:** Journeys: add to cart, change quantity, cart persists across navigation, theme toggle, optionally reload. Structure: page-object helper vs locators in each spec. Criteria: repetition, readability, number of specs. Reading: `docs/README.md` → Playwright links.
+- **Decision & justification:** As implemented by the student: role-based locators directly in each spec. Declined by student — chosen in code, but no reason given after being asked. Justification still owed.
+- **Concepts explained:** —
+- **TODO:** E2E for theme toggle (required by the task) and reload; unit tests for the theme context and `cartStorage`; theme switch accessible name; quantity button hover color in dark mode; total quantity for ids missing from the catalog; unknown URLs; deployment target.
